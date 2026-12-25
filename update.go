@@ -207,14 +207,43 @@ func releaseFromPage(rel *updateRelease) error {
 	rel.Tag = tag
 	rel.Name = tag
 	rel.URL = releasesPage + "/tag/" + tag
-	if m := releaseAssetLink.FindSubmatch(body); m != nil {
-		href, name := string(m[1]), string(m[2])
-		if strings.HasPrefix(href, "/") {
-			href = githubWeb + href
-		}
-		rel.Assets = []updateAsset{{Name: name, URL: strings.ReplaceAll(href, "&amp;", "&")}}
+	if parseReleaseAsset(body, rel) {
+		return nil
 	}
+	// Current GitHub release pages lazy-load the asset list through this
+	// fragment URL; the main page no longer contains the EXE link itself.
+	req2, err := http.NewRequest("GET", githubWeb+"/"+updateRepo+"/releases/expanded_assets/"+tag, nil)
+	if err != nil {
+		return nil
+	}
+	req2.Header.Set("User-Agent", updateAgent)
+	resp2, err := updateClient.Do(req2)
+	if err != nil {
+		return nil
+	}
+	defer resp2.Body.Close()
+	if resp2.StatusCode != 200 {
+		return nil
+	}
+	body, err = io.ReadAll(io.LimitReader(resp2.Body, 2<<20))
+	if err != nil {
+		return nil
+	}
+	parseReleaseAsset(body, rel)
 	return nil
+}
+
+func parseReleaseAsset(body []byte, rel *updateRelease) bool {
+	m := releaseAssetLink.FindSubmatch(body)
+	if m == nil {
+		return false
+	}
+	href, name := string(m[1]), string(m[2])
+	if strings.HasPrefix(href, "/") {
+		href = githubWeb + href
+	}
+	rel.Assets = []updateAsset{{Name: name, URL: strings.ReplaceAll(href, "&amp;", "&")}}
+	return true
 }
 
 func decodeRelease(r io.Reader, rel *updateRelease) error {

@@ -1,4 +1,4 @@
-﻿package main
+package main
 
 import (
 	"encoding/json"
@@ -137,6 +137,38 @@ func TestFetchLatestFallsBackToReleasePage(t *testing.T) {
 		t.Fatalf("unexpected info: %+v", info)
 	}
 	if !strings.HasPrefix(info.Download, srv.URL) || !strings.HasSuffix(info.Download, ".exe") {
+		t.Fatalf("unexpected asset URL: %q", info.Download)
+	}
+}
+
+func TestFetchLatestReadsExpandedAssetsFragment(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.URL.Path == "/repos/"+updateRepo+"/releases/latest":
+			http.Error(w, `{"message":"API rate limit exceeded"}`, http.StatusForbidden)
+		case r.URL.Path == "/"+updateRepo+"/releases/latest":
+			http.Redirect(w, r, "/"+updateRepo+"/releases/tag/v0.9.21", http.StatusFound)
+		case r.URL.Path == "/"+updateRepo+"/releases/tag/v0.9.21":
+			w.Write([]byte(`<html><include-fragment src="https://github.com/344146150/Yzu-LINK-auto/releases/expanded_assets/v0.9.21"></include-fragment></html>`))
+		case r.URL.Path == "/"+updateRepo+"/releases/expanded_assets/v0.9.21":
+			w.Write([]byte(`<html><a href="/344146150/Yzu-LINK-auto/releases/download/v0.9.21/CampusLink-0.9.21.exe" rel="nofollow">CampusLink-0.9.21.exe</a></html>`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	prevAPI, prevWeb := updateAPI, githubWeb
+	updateAPI, githubWeb = srv.URL, srv.URL
+	defer func() { updateAPI, githubWeb = prevAPI, prevWeb }()
+
+	info, err := fetchLatest()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Latest != "v0.9.21" || !info.Available || info.Asset != "CampusLink-0.9.21.exe" {
+		t.Fatalf("unexpected info: %+v", info)
+	}
+	if !strings.HasPrefix(info.Download, srv.URL) {
 		t.Fatalf("unexpected asset URL: %q", info.Download)
 	}
 }
