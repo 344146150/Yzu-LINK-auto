@@ -1,0 +1,1 @@
+{"manifest_version":3,"name":"CampusLink · 扬大移动选服","version":"0.9.19","description":"仅在本机 CampusLink 正等待认证且已授权时，选择移动互联网服务。","host_permissions":["http://127.0.0.1/*"],"background":{"service_worker":"worker.js"},"content_scripts":[{"matches":["http://10.245.2.20/eportal/index.jsp*"],"js":["choose.js"],"run_at":"document_idle"}]}
