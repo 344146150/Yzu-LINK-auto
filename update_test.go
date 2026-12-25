@@ -1,4 +1,4 @@
-package main
+﻿package main
 
 import (
 	"encoding/json"
@@ -15,7 +15,7 @@ func TestVersionCompare(t *testing.T) {
 		latest, current string
 		want            bool
 	}{
-		{"v0.9.20", "0.9.19", true},
+		{"v0.9.21", "0.9.19", true},
 		{"0.10.0", "0.9.19", true},
 		{"v0.9.19", "0.9.19", false},
 		{"0.9.18", "0.9.19", false},
@@ -35,9 +35,9 @@ func TestPickUpdateAsset(t *testing.T) {
 	a, ok := pickUpdateAsset([]updateAsset{
 		{Name: "notes.txt", URL: "https://example/notes.txt"},
 		{Name: "other.exe", URL: "https://example/other.exe"},
-		{Name: "CampusLink-0.9.20.exe", URL: "https://example/CampusLink-0.9.20.exe"},
+		{Name: "CampusLink-0.9.21.exe", URL: "https://example/CampusLink-0.9.21.exe"},
 	})
-	if !ok || a.Name != "CampusLink-0.9.20.exe" {
+	if !ok || a.Name != "CampusLink-0.9.21.exe" {
 		t.Fatalf("pickUpdateAsset = %+v, %v", a, ok)
 	}
 	if _, ok := pickUpdateAsset([]updateAsset{{Name: "notes.txt", URL: "https://example/notes.txt"}}); ok {
@@ -66,13 +66,13 @@ func TestFetchLatest(t *testing.T) {
 			t.Error("missing User-Agent")
 		}
 		json.NewEncoder(w).Encode(map[string]any{
-			"tag_name":     "v0.9.20",
-			"name":         "CampusLink 0.9.20",
+			"tag_name":     "v0.9.21",
+			"name":         "CampusLink 0.9.21",
 			"body":         "修复显示问题",
-			"html_url":     releasesPage + "/tag/v0.9.20",
+			"html_url":     releasesPage + "/tag/v0.9.21",
 			"published_at": "2026-12-24T08:00:00Z",
 			"assets": []map[string]any{
-				{"name": "CampusLink-0.9.20.exe", "browser_download_url": "https://example.com/CampusLink-0.9.20.exe", "size": 12345},
+				{"name": "CampusLink-0.9.21.exe", "browser_download_url": "https://example.com/CampusLink-0.9.21.exe", "size": 12345},
 			},
 		})
 	})
@@ -80,7 +80,7 @@ func TestFetchLatest(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !info.Available || info.Latest != "v0.9.20" || info.Asset == "" || info.Download == "" {
+	if !info.Available || info.Latest != "v0.9.21" || info.Asset == "" || info.Download == "" {
 		t.Fatalf("unexpected info: %+v", info)
 	}
 	if info.Published != "2026-12-24" {
@@ -95,8 +95,8 @@ func TestFetchLatestFallsBackToPrerelease(t *testing.T) {
 			http.NotFound(w, r)
 		case "/repos/" + updateRepo + "/releases":
 			json.NewEncoder(w).Encode([]map[string]any{
-				{"tag_name": "v0.9.20", "draft": true},
-				{"tag_name": "v0.9.20-rc1", "prerelease": true},
+				{"tag_name": "v0.9.21", "draft": true},
+				{"tag_name": "v0.9.21-rc1", "prerelease": true},
 			})
 		default:
 			http.NotFound(w, r)
@@ -106,7 +106,7 @@ func TestFetchLatestFallsBackToPrerelease(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if info.Latest != "v0.9.20-rc1" || info.Name != "v0.9.20-rc1（预发布）" {
+	if info.Latest != "v0.9.21-rc1" || info.Name != "v0.9.21-rc1（预发布）" {
 		t.Fatalf("unexpected info: %+v", info)
 	}
 }
@@ -117,9 +117,9 @@ func TestFetchLatestFallsBackToReleasePage(t *testing.T) {
 		case r.URL.Path == "/repos/"+updateRepo+"/releases/latest":
 			http.Error(w, `{"message":"API rate limit exceeded"}`, http.StatusForbidden)
 		case r.URL.Path == "/"+updateRepo+"/releases/latest":
-			http.Redirect(w, r, "/releases/tag/v0.9.20", http.StatusFound)
-		case r.URL.Path == "/releases/tag/v0.9.20":
-			w.Write([]byte(`<html><a href="/344146150/Yzu-LINK-auto/releases/download/v0.9.20/CampusLink-0.9.20.exe" rel="nofollow">CampusLink-0.9.20.exe</a></html>`))
+			http.Redirect(w, r, "/releases/tag/v0.9.21", http.StatusFound)
+		case r.URL.Path == "/releases/tag/v0.9.21":
+			w.Write([]byte(`<html><a href="/344146150/Yzu-LINK-auto/releases/download/v0.9.21/CampusLink-0.9.21.exe" rel="nofollow">CampusLink-0.9.21.exe</a></html>`))
 		default:
 			http.NotFound(w, r)
 		}
@@ -133,7 +133,7 @@ func TestFetchLatestFallsBackToReleasePage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if info.Latest != "v0.9.20" || !info.Available || info.Asset != "CampusLink-0.9.20.exe" {
+	if info.Latest != "v0.9.21" || !info.Available || info.Asset != "CampusLink-0.9.21.exe" {
 		t.Fatalf("unexpected info: %+v", info)
 	}
 	if !strings.HasPrefix(info.Download, srv.URL) || !strings.HasSuffix(info.Download, ".exe") {
@@ -181,11 +181,11 @@ func TestDownloadUpdate(t *testing.T) {
 	defer srv.Close()
 	dir := t.TempDir()
 	var seen int64
-	path, err := downloadUpdate(updateAsset{Name: "CampusLink-0.9.20.exe", URL: srv.URL, Size: int64(len(body))}, dir, func(n int64) { seen = n })
+	path, err := downloadUpdate(updateAsset{Name: "CampusLink-0.9.21.exe", URL: srv.URL, Size: int64(len(body))}, dir, func(n int64) { seen = n })
 	if err != nil {
 		t.Fatal(err)
 	}
-	if filepath.Dir(path) != dir || filepath.Base(path) != "CampusLink-0.9.20.exe" {
+	if filepath.Dir(path) != dir || filepath.Base(path) != "CampusLink-0.9.21.exe" {
 		t.Fatalf("unexpected path %q", path)
 	}
 	if seen != int64(len(body)) {
@@ -201,7 +201,7 @@ func TestDownloadUpdateRejectsHTML(t *testing.T) {
 		w.Write([]byte("<html>rate limited</html>"))
 	}))
 	defer srv.Close()
-	_, err := downloadUpdate(updateAsset{Name: "CampusLink-0.9.20.exe", URL: srv.URL}, t.TempDir(), nil)
+	_, err := downloadUpdate(updateAsset{Name: "CampusLink-0.9.21.exe", URL: srv.URL}, t.TempDir(), nil)
 	if err == nil {
 		t.Fatal("accepted an HTML response as an update")
 	}
@@ -210,7 +210,7 @@ func TestDownloadUpdateRejectsHTML(t *testing.T) {
 func TestSwapExecutable(t *testing.T) {
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "CampusLink.exe")
-	src := filepath.Join(dir, "CampusLink-0.9.20.exe")
+	src := filepath.Join(dir, "CampusLink-0.9.21.exe")
 	if err := os.WriteFile(exe, []byte("OLD"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -257,7 +257,7 @@ func TestCleanupUpdate(t *testing.T) {
 	if err := os.MkdirAll(updateDir(), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	part := filepath.Join(updateDir(), "CampusLink-0.9.20.exe.part")
+	part := filepath.Join(updateDir(), "CampusLink-0.9.21.exe.part")
 	if err := os.WriteFile(part, []byte("x"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -270,7 +270,7 @@ func TestCleanupUpdate(t *testing.T) {
 func TestUpdateStatusEndpoint(t *testing.T) {
 	mu.Lock()
 	prev := state.Update
-	state.Update = updateInfo{Current: version, Latest: "v0.9.20", Available: true, Stage: "发现新版本"}
+	state.Update = updateInfo{Current: version, Latest: "v0.9.21", Available: true, Stage: "发现新版本"}
 	mu.Unlock()
 	defer func() {
 		mu.Lock()
@@ -286,7 +286,7 @@ func TestUpdateStatusEndpoint(t *testing.T) {
 	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
 		t.Fatal(err)
 	}
-	if !got.Available || got.Latest != "v0.9.20" {
+	if !got.Available || got.Latest != "v0.9.21" {
 		t.Fatalf("unexpected body: %s", w.Body.String())
 	}
 }

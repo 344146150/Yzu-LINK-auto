@@ -8,8 +8,8 @@ set "GOARCH=amd64"
 set "CGO_ENABLED=0"
 go version
 go test -mod=vendor -buildvcs=false . || goto fail
-go build -mod=vendor -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o "dist\CampusLink-0.9.19.exe" . || goto fail
-echo Built dist\CampusLink-0.9.19.exe
+go build -mod=vendor -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o "dist\CampusLink-0.9.20.exe" . || goto fail
+echo Built dist\CampusLink-0.9.20.exe
 pause
 exit /b 0
 :fail

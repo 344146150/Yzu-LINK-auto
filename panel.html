@@ -554,7 +554,7 @@ body:not([data-pure]) #waveTools[open] summary{display:block;position:fixed;righ
 <div class="commit"><span id="saved">使用本机设置</span><button id="save">保存设置 <span>✓</span></button></div>
 </article></div>
 <article id="update19" class="panel17"><div class="strip17"><div><div class="eyebrow">03　/　UPDATE</div><h2>软件更新</h2></div><div class="nav17"><button id="check19">检查更新</button></div></div>
-<div id="updateInfo19" role="status">当前版本 v0.9.19 · 通过 GitHub Releases 发布</div>
+<div id="updateInfo19" role="status">当前版本 v0.9.20 · 通过 GitHub Releases 发布</div>
 <div class="grid17" id="updateMeta19" hidden><div><span>最新版本</span><b id="latest19">—</b></div><div><span>发布时间</span><b id="published19">—</b></div><div><span>安装包</span><b id="asset19">—</b></div></div>
 <details id="notes19" hidden><summary>更新说明</summary><p id="notesBody19"></p></details>
 <div class="nav17" id="updateActions19" hidden><button class="primary" id="apply19">下载并安装</button><button id="openRelease19">打开发布页 ↗</button></div>
@@ -574,8 +574,8 @@ body:not([data-pure]) #waveTools[open] summary{display:block;position:fixed;righ
 <div class="fields" id="guideAuto" hidden><div class="formline"><div><b>自动认证</b><small>扬州大学 · <span id="guideCarrier"></span></small></div><button id="toggle19" class="slider19" role="switch" aria-label="自动认证" aria-checked="false"></button></div><small>将启用自动打开登录页、内嵌认证和智能隐藏。保存后立即检测，已暂停时不触发。</small></div><div id="guideInfo" role="status"></div><button class="primary" id="next"></button><button class="back" id="back">上一步</button></dialog>
 <div id="feedback" role="status"></div>
 <section id="clockFace" hidden><div id="dial"><div id="cal"></div><div id="digits"><span id="hour"></span><span id="colon">:</span><span id="minute"></span><span id="seconds"></span></div><div id="clockLine"></div></div>
-<div id="clockBar"><button id="secondsToggle">隐藏秒数</button><button id="closeClock">退出时钟　×</button></div></section><footer><span>关窗后继续监测 · 连接历史保存在本机</span><button id="about9">v0.9.19　/　关于</button></footer>
-<dialog id="notice"><div class="line"><h2>CampusLink　0.9.19</h2><button id="dismiss">关闭 ×</button></div>
+<div id="clockBar"><button id="secondsToggle">隐藏秒数</button><button id="closeClock">退出时钟　×</button></div></section><footer><span>关窗后继续监测 · 连接历史保存在本机</span><button id="about9">v0.9.20　/　关于</button></footer>
+<dialog id="notice"><div class="line"><h2>CampusLink　0.9.20</h2><button id="dismiss">关闭 ×</button></div>
 <p>关闭窗口后继续检测，扬大自动模式默认每 15 秒一次，其他模式每 5 分钟一次。双击程序或单击托盘图标可再次打开，点「退出程序」停止后台监测。</p>
 <p>设置和事件保存在 %APPDATA%&#92;CampusLink。首页短期记录退出即清空，断网与 IP 变化历史会保留。控制面板只监听本机 127.0.0.1:39172。</p>
 <details><summary>开源组件与许可</summary><pre id="credits"></pre></details></dialog>
@@ -3039,7 +3039,7 @@ let mode99='smart',last99=''
  el('download99').onclick=async()=>{
  try{
  const r=await fetch('/report',{method:'POST',headers:{'X-Local':'1'}});if(!r.ok)throw Error();const body=await r.text()
- download18('CampusLink-0.9.19-report.txt',body)
+ download18('CampusLink-0.9.20-report.txt',body)
  }catch{el('safe99').textContent='导出失败，请检查软件是否仍在运行。'}
  }
  let loaded=false;async function api(path,data){

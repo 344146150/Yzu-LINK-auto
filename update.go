@@ -19,7 +19,7 @@ import (
 )
 
 // The updater talks to the public GitHub Releases API of this project.
-const version = "0.9.19"
+const version = "0.9.20"
 
 const updateRepo = "344146150/Yzu-LINK-auto"
 

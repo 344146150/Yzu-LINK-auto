@@ -1,11 +1,11 @@
-# CampusLink 0.9.19 源码
+# CampusLink 0.9.20 源码
 
 Windows 10 / 11 x64 个人校园网助手。Go 后端、HTML 和 JavaScript 前端、Windows 托盘与 WebView2 窗口都在本项目中。
 
 ## 在 Windows 上构建
 
 1. 将整个 ZIP 解压到可写目录，安装 Go 1.25.5 x64 并确保命令行可以运行 `go version`。运行图形界面还需要 Microsoft Edge WebView2 Runtime。
-2. 双击 `build-windows.cmd`。脚本先执行 Go 测试，成功后生成 `dist\CampusLink-0.9.19.exe`。
+2. 双击 `build-windows.cmd`。脚本先执行 Go 测试，成功后生成 `dist\CampusLink-0.9.20.exe`。
 3. 从托盘退出旧版再启动新文件，避免重复占用本地端口 39172。如果已设置开机启动，换路径前先在旧版关掉，再用新版重新打开。
 
 请把生成的 EXE 放在普通可写目录（例如 `%LOCALAPPDATA%\Programs\CampusLink`）再运行。放在带“低完整性级别”标记的目录
@@ -38,12 +38,12 @@ Windows 10 / 11 x64 个人校园网助手。Go 后端、HTML 和 JavaScript 前�
 
 ```bash
 go test -mod=vendor -buildvcs=false .
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -mod=vendor -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o CampusLink-0.9.19.exe .
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -mod=vendor -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o CampusLink-0.9.20.exe .
 ```
 
 Linux 平台的桌面相关文件用于测试。Windows 凭据、窗口显示和学校实际认证流程仍需在对应环境验证。
 
-## 0.9.19 自动更新、外观面板与窗口配色
+## 0.9.20 自动更新、外观面板与窗口配色
 
 「学校与启动 → 软件更新」通过 GitHub Releases 检查新版本。仓库为
 https://github.com/344146150/Yzu-LINK-auto ，程序读取 `releases/latest`，没有正式版时回退到最近的非草稿发布；
