@@ -42,23 +42,76 @@ func launch(s string) error {
 	return nil
 }
 
-const key = `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`
+const runKey = `Software\Microsoft\Windows\CurrentVersion\Run`
 
 func reg(args ...string) *exec.Cmd {
 	c := exec.Command(filepath.Join(os.Getenv("SystemRoot"), "System32", "reg.exe"), args...)
 	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
 	return c
 }
-func startEnabled() bool { return reg("query", key, "/v", "CampusLink").Run() == nil }
-func autostart(v bool) error {
-	if !v {
-		return reg("delete", key, "/v", "CampusLink", "/f").Run()
+func startupCommand(exe string) string { return `"` + exe + `" --background` }
+
+func readStartup(path string) (string, error) {
+	var k syscall.Handle
+	err := syscall.RegOpenKeyEx(syscall.HKEY_CURRENT_USER, ptr(path), 0, syscall.KEY_QUERY_VALUE, &k)
+	if errors.Is(err, syscall.ERROR_FILE_NOT_FOUND) {
+		return "", nil
 	}
-	e, err := os.Executable()
+	if err != nil {
+		return "", err
+	}
+	defer syscall.RegCloseKey(k)
+	var buf [32768]uint16
+	var kind uint32
+	size := uint32(unsafe.Sizeof(buf))
+	err = syscall.RegQueryValueEx(k, ptr("CampusLink"), nil, &kind, (*byte)(unsafe.Pointer(&buf[0])), &size)
+	if errors.Is(err, syscall.ERROR_FILE_NOT_FOUND) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	if kind != syscall.REG_SZ {
+		return "", errors.New("unexpected startup value")
+	}
+	return syscall.UTF16ToString(buf[:size/2]), nil
+}
+
+func startEnabled() bool {
+	exe, err := os.Executable()
+	cmd, e := readStartup(runKey)
+	return err == nil && e == nil && strings.EqualFold(cmd, startupCommand(exe))
+}
+
+func autostart(enabled bool) error {
+	exe, err := os.Executable()
 	if err != nil {
 		return err
 	}
-	return reg("add", key, "/v", "CampusLink", "/t", "REG_SZ", "/d", `"`+e+`" --background`, "/f").Run()
+	return writeStartup(runKey, exe, enabled)
+}
+
+func writeStartup(path, exe string, enabled bool) error {
+	key := `HKCU\` + path
+	want := ""
+	if enabled {
+		want = startupCommand(exe)
+		if err := reg("add", key, "/v", "CampusLink", "/t", "REG_SZ", "/d", want, "/f").Run(); err != nil {
+			return err
+		}
+	} else if err := reg("delete", key, "/v", "CampusLink", "/f").Run(); err != nil {
+		if got, e := readStartup(path); e != nil || got != "" {
+			return err
+		}
+	}
+	got, err := readStartup(path)
+	if err != nil {
+		return err
+	}
+	if got != want {
+		return errors.New("startup verification failed")
+	}
+	return nil
 }
 
 type wc struct {

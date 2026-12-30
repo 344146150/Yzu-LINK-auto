@@ -112,11 +112,12 @@ func startAuth(cfg Settings, id uint64, entry string) (func(), <-chan struct{}, 
 }
 
 // Keep the original credential target, login guard and cookies for slot zero.
-func slotSuffix() string {
-	if state.Config.Slot == 0 {
+func slotSuffix() string { return suffixFor(state.Config.Slot) }
+func suffixFor(slot int) string {
+	if slot == 0 {
 		return ""
 	}
-	return "-" + string(rune('1'+state.Config.Slot))
+	return "-" + string(rune('1'+slot))
 }
 func guard() string { return filepath.Join(filepath.Dir(configFile), "auth.pending"+slotSuffix()) }
 func arm() bool {

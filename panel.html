@@ -330,7 +330,9 @@ body{max-width:1280px;padding-inline:clamp(16px,3.4vw,48px)}
 #msg button{display:inline-flex;color:#ffa786;margin-left:8px}
 #flare{pointer-events:none;z-index:2;display:grid;place-items:center}#flare i{width:26vmin;aspect-ratio:1;position:absolute;border-radius:50%;box-shadow:0 0 3vmin 1vmin #fff,0 0 7vmin 3vmin #f280d3c4,inset 0 0 3vmin 1vmin #88fced,inset 0 0 8vmin 2vmin #7f9dfe;animation:expand 1.28s ease-in-out both}
 @keyframes expand{0%{transform:scale(.55);opacity:0}23%{opacity:1}100%{transform:scale(7);opacity:0}}
-#dialog{border:1px solid #ffffff38;border-radius:29px;width:min(440px,92vw);background:#1a1b20;padding:28px;box-shadow:0 24px 90px #27150c2e;color:inherit;max-height:95dvh;overflow:auto}#dialog[open]{animation:rise .33s both}#dialog::backdrop{background:#01020592;backdrop-filter:blur(6px)}#close19{border-radius:50%;height:32px;width:32px;font-size:23px;background:#32333a}#step{font-size:13px;color:#c9c9d3;font-weight:bold}.chat{display:flex;align-items:center;gap:19px;margin:16px 0 23px}.chat .cat{width:84px;height:87px;flex:none}.bubble{position:relative;border-radius:19px 19px 19px 4px;background:#48342c;padding:14px 16px;font-size:14px}.bubble:before{content:'';position:absolute;left:-10px;bottom:0;border:11px solid transparent;border-bottom-color:#48342c}.bubble h2{font-size:19px;margin-bottom:5px}.fields{border-radius:18px;padding:16px;background:#23252a}.fields .formline{font-size:14px;gap:16px}.fields .formline+.formline{margin-top:12px;padding-top:12px;border-top:1px solid #ffffff1a}.fields small{display:block;margin-top:5px}.fields b{white-space:nowrap}.slider19{width:50px;height:29px;background:#565762;border-radius:24px;padding:4px;flex:none;justify-content:start}.slider19:before{content:'';height:21px;width:21px;border-radius:50%;background:white;transition:transform .2s;box-shadow:0 2px 5px #0002}.slider19[aria-checked=true]{background:#0ab588}.slider19[aria-checked=true]:before{transform:translateX(21px)}.primary{padding:13px 18px;background:#f2f3f5;color:#131419;border-radius:26px;width:100%;margin-top:18px}.primary:disabled{opacity:.4}.back{margin:10px auto 0;color:#c9cbd0;font-size:13px}
+#close19{height:32px;width:32px;font-size:23px}
+#step{font-size:13px}
+.primary:disabled{opacity:.4}
 .glint{position:absolute;pointer-events:none;z-index:3;opacity:0;transition:opacity 130ms ease-out;--radius:clamp(260px,34vw,490px);inset:-36px;border-radius:calc(var(--rad) + 36px);mask-image:radial-gradient(circle var(--radius) at calc(var(--mx) + 36px) calc(var(--my) + 36px),black,#000c 33%,transparent 100%)}
 .glint:before{content:'';position:absolute;display:block;inset:35px;mask:none;padding:0;border-radius:var(--rad);box-shadow:inset 0 0 0 1.3px #fffffff2,inset 0 0 11px #ffffff42,inset 0 0 44px #ffffff19,0 0 7px #ffffff66,0 0 20px #ffffff3a,0 0 43px #ffffff20}
 .glint{clip-path:inset(0);contain:layout paint}
@@ -356,10 +358,6 @@ body[data-pure] #pure,body[data-pure] #waveTools{display:block}
 #dotBar #openClock,#dotBar #appearance>summary{height:38px;width:38px;padding:0;align-items:center;justify-content:center;display:flex}
 #dialog{font:15px/1.55 Arial,'Microsoft YaHei',sans-serif;color:#f2f3f5}
 #dialog .formline{display:flex;align-items:center;justify-content:space-between}
-#dialog .fields small{color:#babac5}
-#dialog .fields button:not(.slider19){color:#ffb08c;font-size:14px}
-#dialog .primary{color:#18191a;background:#f2f3f5}
-#guideInfo{font-size:13px;color:#ffc0a0;margin-top:9px}
 #toggle19{display:flex;justify-content:start;align-items:center}
 .mast{justify-content:space-between;gap:12px}
 #netLabel{font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px;color:#99e8d1;margin:4px 0 12px}
@@ -375,11 +373,11 @@ body:not([data-clock],[data-pure]) #waves{opacity:.22}
 #mode{margin:0}
 #status{font-size:24px;margin:10px 0}
 #pause{height:40px;background:#1f2025}
-#sub :is(.boot,article,aside,#rates,.grid17>div,.summary8>div),#dialog :is(.fields,.bubble){position:relative;overflow:visible;border:1px solid #ffffff24;box-shadow:inset 0 1px #ffffff09,0 4px 15px #0002;transition:transform .24s cubic-bezier(.2,.75,.3,1)}
+#sub :is(.boot,article,aside,#rates,.grid17>div,.summary8>div){position:relative;overflow:visible;border:1px solid #ffffff24;box-shadow:inset 0 1px #ffffff09,0 4px 15px #0002;transition:transform .24s cubic-bezier(.2,.75,.3,1)}
 #sub :is(.boot,article,aside,#rates,.summary8>div){background:#1a1c20;color:#f5f5f7}
 #sub .grid17>div{background:#23262b}
 #sub :is(article,aside){min-height:0}
-#sub .lift,#dialog .lift{z-index:2;transform:scale(var(--grow19,1.018))}
+#sub .lift{z-index:2;transform:scale(var(--grow19,1.018))}
 #sub .grid17 .lift{transform:scale(var(--small19,1.04))}
 #sub :is(#service,#checkSeconds,#slot18,#url){color:#f5f6fa;background:#2b2d33;border:1px solid #ffffff29}
 #sub :is(#saved,p,small,.dataRow span){color:#b9bdc7}
@@ -412,20 +410,18 @@ body:not([data-clock],[data-pure]) #waves{opacity:.22}
 #guide .cat{display:block}
 #clockFace{color:#fff}
 #magnet19{margin:4px 0}
-#sub #guideInfo{color:#ffc0a0}
 #msg{max-width:min(88%,610px);overflow-wrap:anywhere}
 #scene .layer{background-color:#111216}
 @media(max-width:990px){header nav a{padding:8px 10px;font-size:13px}header{gap:7px}.brand{font-size:24px;gap:6px}.brand svg{width:29px}#guide{font-size:13px;padding:4px 9px}#guide .cat{width:31px}}
 @media(max-width:820px){header{height:auto;min-height:112px;flex-wrap:wrap;align-content:center;padding:10px 0}header nav{order:5;width:100%}header nav a{flex:1;text-align:center}.brand{margin-right:auto}#scene{height:calc(100dvh - 190px)}#sub .grid{grid-template-columns:1fr}#sub{padding:0 2.6% 22px}.mast h1{font-size:clamp(32px,6.4vw,48px)}#sub #netLabel{font-size:12px}#sub article{padding:20px}}
-@media(max-width:570px){#guide{font-size:0;padding:0 4px;gap:0}.chat{gap:10px}.chat .cat{width:66px}.bubble{padding:11px}#dialog{padding:20px}#dotBar #openClock,#dotBar #appearance>summary{width:32px;height:32px}.mast{height:120px}#scene{border-radius:22px}#sub .grid17>div{padding:10px 7px}#sub .grid17 b{font-size:17px}.brand{font-size:20px}#sub #netLabel{margin-bottom:7px}#sub #speed19{width:45%}#msg{top:calc(50% + var(--sz)/2 + 27px)}}
-@media(prefers-reduced-motion:reduce){#sub .lift,#sub .grid17 .lift,#dialog .lift{transform:none}#go,#go:before,.glint{transition:none!important;animation:none!important}}
+@media(max-width:570px){#guide{font-size:0;padding:0 4px;gap:0}#dotBar #openClock,#dotBar #appearance>summary{width:32px;height:32px}.mast{height:120px}#scene{border-radius:22px}#sub .grid17>div{padding:10px 7px}#sub .grid17 b{font-size:17px}.brand{font-size:20px}#sub #netLabel{margin-bottom:7px}#sub #speed19{width:45%}#msg{top:calc(50% + var(--sz)/2 + 27px)}}
+@media(prefers-reduced-motion:reduce){#sub .lift,#sub .grid17 .lift{transform:none}#go,#go:before,.glint{transition:none!important;animation:none!important}}
 
 #dotBar #waveTools[open]{display:block}
 #dotBar #waveTools[open]>summary{display:none}
 body[data-pure] #dotBar #waveTools[open]>summary{display:block}
 #dialog .formline{flex-wrap:wrap}
 #dialog [hidden],body [hidden]{display:none!important}
-#sub #guideInfo{min-height:0}
 #sub #rates .line{flex-wrap:wrap}
 #go{padding:0;gap:12px}
 #go canvas{display:block}
@@ -452,8 +448,6 @@ body:not([data-pure]) #waveTools[open] summary{display:block;position:fixed;righ
 #sub #speed19{min-width:0}
 @media(max-height:640px){#scene{min-height:300px}#scene #msg{top:auto;bottom:6px;padding:7px 10px;font-size:12px}}
 @media(max-width:560px){body{padding:0 3%}#sub .panel17{padding:16px}#sub #rates{padding:14px}#sub #rates .pair{gap:12px}#sub .nav17{flex-wrap:wrap}#sub #rates .pair strong{font-size:23px}}
-#dialog .back{display:block}
-#dialog button.slider19:before{display:block}
 #scene{display:block}
 #looks{position:fixed;right:clamp(12px,4vw,80px);width:min(340px,94vw);z-index:20;padding:20px 22px;border-radius:24px;border:1px solid #ffffff2e;backdrop-filter:blur(18px);box-shadow:0 18px 70px #0007;overflow:auto;animation:rise .28s;overscroll-behavior:contain}
 #looks .line{gap:10px}
@@ -471,6 +465,32 @@ body:not([data-pure]) #waveTools[open] summary{display:block;position:fixed;righ
 #updateActions19 button{border:1px solid #ffffff42;border-radius:24px;padding:9px 15px}
 #updateActions19 .primary{background:#f2f3f5;color:#131419;border:0}
 
+
+#editor,#dialog[open]{box-sizing:border-box;color:#f5f6fa;background:#202227;border:1px solid #ffffff38;border-radius:20px;padding:20px;box-shadow:0 14px 46px #0006;font:14px/1.55 "Microsoft YaHei",sans-serif}
+#editor{width:min(410px,92vw);margin:auto}
+#editor::backdrop{background:#04060bb3;backdrop-filter:blur(5px)}
+#editor input{box-sizing:border-box;width:100%;min-width:0;background:#141519;color:white;border:1px solid #ffffff38;border-radius:10px;padding:11px;font:inherit}
+#editor label{display:block;margin:13px 0 5px}
+#editor .formline,.passRow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#editor button,#dialog button{color:#eee;white-space:nowrap;padding:7px 11px;border-radius:12px;background:#35373d}
+#editor #saveEdit,#dialog #next{color:#251509;background:#ffae85;font-weight:bold}
+#editor p,#dialog p{margin:7px 0 15px;color:#c9cbd2}
+#editor #editError{color:#ffab91}
+#editor h2,#dialog h2{font-size:18px;overflow-wrap:anywhere}
+#dialog[open]{position:fixed;inset:auto;margin:0;z-index:2147483646;width:min(306px,calc(100vw - 24px));padding:13px 17px;animation:none;overflow:visible;border-color:#ffad80}
+#dialog:after{content:"";position:absolute;left:var(--tip);width:12px;height:12px;background:#202227;transform:rotate(45deg);top:-7px;border:solid #ffad80;border-width:1px 0 0 1px}
+#dialog.above:after{top:auto;bottom:-7px;transform:rotate(225deg)}
+#dialog #step{color:#ffb28a}
+#dialog #close19{background:transparent;padding:0}
+#dialog button:disabled{opacity:.45}
+@media(max-height:570px){
+ #dialog[open]{padding:7px 12px;width:min(350px,calc(100vw - 24px));font-size:12px}
+ #dialog p{margin:3px 0 7px}
+ #dialog h2{font-size:15px}
+ #dialog #close19{height:22px}
+ #dialog button{padding:4px 8px}
+}
+[data-tour]{outline:3px solid #ffa36d!important;outline-offset:5px;scroll-margin-block:64px}
 </style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="cat" viewBox="0 0 100 100">
 <g stroke="#29211e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
 <path d="M15 43Q11 10 20 18L37 31Q50 27 64 31L83 18Q90 18 86 45C107 91 70 92 50 92C19 92 -1 82 15 43Z" fill="#ff945e"/>
@@ -533,8 +553,8 @@ body:not([data-pure]) #waveTools[open] summary{display:block;position:fixed;righ
 <div class="cols">
 <article class="address"><div class="eyebrow"><i>01</i> PORTAL</div><h2>学校登录页</h2>
 <label class="switch"><span>扬州大学模式<small>有线与 Wi-Fi · 动态认证</small></span><input id="yzu" type="checkbox" role="switch"></label>
-<div id="introY"><b>统一身份认证</b><p>在 Windows 凭据窗口填写本人的学号与密码。仅在自己的 Windows 账户下保存。</p>
- <label for="slot18">当前账号</label><select id="slot18"><option value="0">账号 1 · 原账号</option><option value="1">账号 2</option><option value="2">账号 3</option><option value="3">账号 4</option><option value="4">账号 5</option></select><small>切换后先保存设置，再管理凭据。各账号独立保存，登录偏好共用。切换不会断开当前网络。</small>
+<div id="introY"><b>统一身份认证</b><p>学号和密码仅保存在这台电脑的当前 Windows 用户凭据库。</p>
+ <label for="slot18">选择账号</label><select id="slot18"><option value="0">账号 1 · 原账号</option><option value="1">账号 2</option><option value="2">账号 3</option><option value="3">账号 4</option><option value="4">账号 5</option></select><small>最多 5 个账号，选中即可修改或删除。点击「保存设置」才会切换联网账号。</small>
  <div class="vault"><button id="record">设置账号密码 ↗</button><button id="forget">删除凭据</button></div>
  <small id="vaultReply" role="status">凭据单独保存，不写入设置文件。仅在学校允许时启用。</small></div>
 <button id="find">触发网页跳转 <span>↗</span></button>
@@ -543,7 +563,7 @@ body:not([data-pure]) #waveTools[open] summary{display:block;position:fixed;righ
 <small>仅支持固定 HTTPS 地址。含临时参数的页面请留空，使用手动登录。</small></div>
 </article>
 <article class="options"><div class="eyebrow"><i>02</i> AUTOMATION</div><h2>登录偏好</h2>
-<label class="switch"><span>自动打开登录页<small>扬大模式可设置检测间隔，确认入口后启动认证。</small></span><input type="checkbox" role="switch" id="auto"></label>
+<label class="switch"><span>断线自动重连<small>每次启动先手动点击「一键连接」，之后才会自动打开登录页。</small></span><input type="checkbox" role="switch" id="auto"></label>
 <div id="carrierY"><label for="checkSeconds">自动检测间隔</label><select id="checkSeconds"><option value="10">10 秒</option><option value="15" selected>15 秒</option><option value="30">30 秒</option><option value="60">60 秒</option></select><label class="switch"><span>断线后恢复校园 Wi-Fi<small>开启自动登录后，仅尝试本次运行中已认证的无线配置。不会切换现有网络。</small></span><input type="checkbox" role="switch" id="restoreWiFi"></label><label class="switch"><span>内嵌自动认证<small>优先使用扬大 HTTPS 门户接口，必要时打开统一认证。</small></span><input id="embedded" type="checkbox" role="switch"></label>
  <div class="pick99" role="group" aria-label="认证窗口模式"><button data-mode="smart">智能</button><button data-mode="silent">静默</button><button data-mode="debug">调试</button></div><small id="help99" aria-live="polite"></small>
  <label for="service">上网服务</label><select id="service" aria-label="上网服务"><option>移动互联网服务</option><option>联通互联网服务</option><option>电信互联网服务</option><option>学校互联网服务</option><option>校内免费服务</option></select>
@@ -553,29 +573,36 @@ body:not([data-pure]) #waveTools[open] summary{display:block;position:fixed;righ
 <label class="switch"><span>断网与恢复提醒<small>使用 Windows 托盘通知。连续掉线时减少重复提醒。</small></span><input type="checkbox" id="notify18" role="switch" checked></label>
 <div class="commit"><span id="saved">使用本机设置</span><button id="save">保存设置 <span>✓</span></button></div>
 </article></div>
+<div class="boot"><label class="switch"><span>开机自启<small>登录 Windows 后在托盘运行，开关立即生效。</small></span><em id="tray">本机设置</em><input type="checkbox" role="switch" id="startup"></label></div>
 <article id="update19" class="panel17"><div class="strip17"><div><div class="eyebrow">03　/　UPDATE</div><h2>软件更新</h2></div><div class="nav17"><button id="check19">检查更新</button></div></div>
-<div id="updateInfo19" role="status">当前版本 v0.9.20 · 通过 GitHub Releases 发布</div>
+<div id="updateInfo19" role="status">当前版本 v0.9.21 · 通过 GitHub Releases 发布</div>
 <div class="grid17" id="updateMeta19" hidden><div><span>最新版本</span><b id="latest19">—</b></div><div><span>发布时间</span><b id="published19">—</b></div><div><span>安装包</span><b id="asset19">—</b></div></div>
 <details id="notes19" hidden><summary>更新说明</summary><p id="notesBody19"></p></details>
 <div class="nav17" id="updateActions19" hidden><button class="primary" id="apply19">下载并安装</button><button id="openRelease19">打开发布页 ↗</button></div>
-<small>检查与下载仅访问 github.com。安装时自动替换当前程序并重启，账号、设置和连接记录都会保留。</small></article>
+<small>通过 GitHub API 检查版本并下载官方附件。安装时自动替换当前程序并重启，账号、设置和连接记录都会保留。</small></article>
 <section id="home"><div id="super19"><div class="mode" id="mode">正在读取状态</div><button id="pause"><svg viewBox="0 0 24 24"><path id="symbol" d="M8 5v14M16 5v14" stroke-width="4"/></svg><span>暂停监测</span></button></div><h2 id="status" aria-live="polite">正在检测</h2><div id="detail"></div><div class="grid"><article><div class="line"><h2>检测记录</h2><button id="refresh">重新检测 ↻</button></div><div id="logs">等待首次检测…</div><small style="display:block;margin-top:18px">最近 60 条 · 异常时 3 秒后复测。</small></article>
 <aside><div class="line"><h2>校园网登录</h2><svg viewBox="0 0 54 28" stroke="#ff6034" stroke-width="3" fill="none"><path d="M0 14h9l5-8 8 17L30 3l7 16 5-5h12"/></svg></div>
 <p id="hint">连接学校 Wi-Fi 或网线后，在默认浏览器中触发登录页跳转。</p>
 <button id="portal">打开登录页　↗</button></aside></div>
 </section><article id="valid"><div class="line"><h2>配置检查</h2><button id="verify9">检查配置 ↗</button></div>
-<small>检查当前填写的内容，不保存、不提交账号。桌面端只比对两个网络检测点的跳转主机。</small><div id="verdict" role="status"></div></article><div class="boot"><label class="switch"><span>登录 Windows 后启动<small>在后台监测网络，开关立即生效。</small></span><em id="tray">本机设置</em><input type="checkbox" role="switch" id="startup"></label></div>
-<details id="fixedInstructions"><summary>扩展安装与切换学校</summary>保存地址后下载扩展，解压并在默认浏览器中加载，在 Edge 或 Chrome 扩展管理页中加载已解压的文件夹。账号密码只在学校官方页面填写。换学校前请移除旧扩展。清空网址并关闭两项登录偏好后保存，即可恢复手动模式。</details>
+<small>检查当前填写的内容，不保存、不提交账号。桌面端只比对两个网络检测点的跳转主机。</small><div id="verdict" role="status"></div></article><details id="fixedInstructions"><summary>扩展安装与切换学校</summary>保存地址后下载扩展，解压并在默认浏览器中加载，在 Edge 或 Chrome 扩展管理页中加载已解压的文件夹。账号密码只在学校官方页面填写。换学校前请移除旧扩展。清空网址并关闭两项登录偏好后保存，即可恢复手动模式。</details>
 </section>
 </section>
-<dialog id="dialog" aria-labelledby="heading19"><div class="formline"><strong id="step"></strong><button id="close19" aria-label="关闭">×</button></div>
-<div class="chat"><svg class="cat"><use href="#cat"/></svg><div class="bubble"><h2 id="heading19"></h2><div id="speech"></div></div></div>
-<div class="fields" id="guideAccount"><div class="formline"><b id="guideSlot"></b><button id="replace19">更新凭据</button></div><small>仅管理当前账号。切换账号请到「学校与启动」。</small></div>
-<div class="fields" id="guideAuto" hidden><div class="formline"><div><b>自动认证</b><small>扬州大学 · <span id="guideCarrier"></span></small></div><button id="toggle19" class="slider19" role="switch" aria-label="自动认证" aria-checked="false"></button></div><small>将启用自动打开登录页、内嵌认证和智能隐藏。保存后立即检测，已暂停时不触发。</small></div><div id="guideInfo" role="status"></div><button class="primary" id="next"></button><button class="back" id="back">上一步</button></dialog>
+<dialog id="dialog" aria-labelledby="heading19" aria-describedby="speech">
+<div class="formline"><strong id="step"></strong><button id="close19" aria-label="结束向导">×</button></div>
+<h2 id="heading19"></h2><p id="speech"></p>
+<div class="formline"><button id="back">上一步</button><button id="next">下一步 →</button></div>
+</dialog>
+<dialog id="editor" aria-labelledby="editTitle">
+<h2 id="editTitle"></h2><p>仅保存在本机 Windows 凭据库。修改时请重新输入密码。</p>
+<label for="student">学号</label><input id="student" maxlength="512" autocomplete="off" spellcheck="false">
+<label for="secret">密码</label><div class="passRow"><input id="secret" type="password" autocomplete="new-password" maxlength="256" spellcheck="false"><button id="revealPass" aria-pressed="false">显示密码</button></div>
+<p id="editError" role="alert"></p><div class="formline"><button id="cancelEdit">取消</button><button id="saveEdit">保存账号</button></div>
+</dialog>
 <div id="feedback" role="status"></div>
 <section id="clockFace" hidden><div id="dial"><div id="cal"></div><div id="digits"><span id="hour"></span><span id="colon">:</span><span id="minute"></span><span id="seconds"></span></div><div id="clockLine"></div></div>
-<div id="clockBar"><button id="secondsToggle">隐藏秒数</button><button id="closeClock">退出时钟　×</button></div></section><footer><span>关窗后继续监测 · 连接历史保存在本机</span><button id="about9">v0.9.20　/　关于</button></footer>
-<dialog id="notice"><div class="line"><h2>CampusLink　0.9.20</h2><button id="dismiss">关闭 ×</button></div>
+<div id="clockBar"><button id="secondsToggle">隐藏秒数</button><button id="closeClock">退出时钟　×</button></div></section><footer><span>关窗后继续监测 · 连接历史保存在本机</span><button id="about9">v0.9.21　/　关于</button></footer>
+<dialog id="notice"><div class="line"><h2>CampusLink　0.9.21</h2><button id="dismiss">关闭 ×</button></div>
 <p>关闭窗口后继续检测，扬大自动模式默认每 15 秒一次，其他模式每 5 分钟一次。双击程序或单击托盘图标可再次打开，点「退出程序」停止后台监测。</p>
 <p>设置和事件保存在 %APPDATA%&#92;CampusLink。首页短期记录退出即清空，断网与 IP 变化历史会保留。控制面板只监听本机 127.0.0.1:39172。</p>
 <details><summary>开源组件与许可</summary><pre id="credits"></pre></details></dialog>
@@ -2828,6 +2855,7 @@ function clearFX(){
 function connection19(s,on){
  config19=s.Config
  const previous=wasOnline
+ if(on&&tourAt('go'))endTour()
  if(on!==wasOnline){
   wasOnline=on
   document.body.toggleAttribute('data-online',on)
@@ -2842,11 +2870,11 @@ function connection19(s,on){
   if(on&&!opening)refresh17()
  }
  const go=el('go')
- go.disabled=on||s.Connecting
+ go.disabled=on||s.Connecting||s.Busy
  if(!on){
   go.classList.remove('leave','succeed');go.classList.toggle('busy',s.Connecting)
   el('power19').setAttribute('d',power19)
-  el('caption').textContent=s.Waiting?'认证中':s.Connecting?'连接中':'一键连接'
+  el('caption').textContent=s.Waiting?'认证中':s.Connecting?'连接中':s.Busy?'检测中':'一键连接'
   if(s.Connecting&&!wasConnecting){hint19('');prepare19()}
   if(wasConnecting&&!s.Connecting){
    clearFX()
@@ -2864,67 +2892,84 @@ el('go').onclick=()=>{
  api('connect')
 }
 el('guide').onclick=beginGuide
-let guideSlot=0,guideReady=false,stage19=1
-async function beginGuide(){
- if(!config19||el('dialog').open)return
- guideSlot=config19.Slot||0
- el('dialog').showModal()
- el('guideInfo').textContent=''
- guideReady=false;guideStep(1);el('next').disabled=true
- try{
-  const result=await metric('configured')
-  guideReady=result.Slot===guideSlot&&result.Ready;guideStep(1)
- }catch{el('guideInfo').textContent='无法检查账号，请重试。'}
+const tour=el('dialog')
+const tourSteps=[
+ ['yzu','启用扬州大学模式','打开这个开关，下面会显示扬大账号和上网服务。'],
+ ['slot18','选择账号','选择一个空位来添加账号，或根据学号选中已有账号。'],
+ ['record','保存本机凭据','点击这里填写学号和密码。已有账号可以直接进入下一步。'],
+ ['embedded','启用内嵌认证','打开后，一键连接会使用所选账号完成扬大认证。'],
+ ['service','选择上网服务','请选择与你的校园网套餐对应的运营商或学校服务。'],
+ ['auto','设置断线重连','按需打开。每次启动仍需先手动连接一次。'],
+ ['startup','设置开机自启','按需打开。下次登录 Windows 时程序会在托盘运行，此项立即生效。'],
+ ['save','保存设置','点击高亮按钮应用所选账号和登录偏好。'],
+ ['go','手动连接','点击「一键连接」。退出程序再打开时，需要重新点击。']
+]
+let tourIndex=-1,tourTarget,tourFrame
+function tourAt(id){return tour.open&&tourTarget?.id===id}
+function followTour(){
+ if(!tour.open)return
+ const r=tourTarget.getBoundingClientRect()
+ const w=tour.offsetWidth,h=tour.offsetHeight,x=r.left+r.width/2
+ const left=Math.max(12,Math.min(x-w/2,innerWidth-w-12))
+ const above=r.bottom+h+26>innerHeight&&r.top>innerHeight-r.bottom
+ tour.classList.toggle('above',above)
+ tour.style.setProperty('--tip',Math.max(16,Math.min(x-left-7,w-30))+'px')
+ tour.style.left=left+'px'
+ tour.style.top=Math.max(8,Math.min(above?r.top-h-16:r.bottom+16,innerHeight-h-8))+'px'
+ tour.style.visibility=r.bottom<=0||r.top>=innerHeight||!r.width?'hidden':'visible'
+ const id=tourTarget.id
+ const blocked=(['yzu','embedded'].includes(id)&&!tourTarget.checked)||(id==='record'&&!names?.[el('slot18').value])||id==='save'
+ if(el('next').disabled!==blocked)el('next').disabled=blocked
+ tourFrame=requestAnimationFrame(followTour)
 }
-function guideStep(step){
- stage19=step
- el('step').textContent='小橘的设置向导　'+step+' / 2'
- el('heading19').textContent=step===1?'添加账号':'开启自动认证'
- el('speech').textContent=step===1?'请在 Windows 凭据窗口中保存你的学号和密码。':'开启后，接入扬大校园网会自动在后台认证，需本人验证时再显示窗口。'
- el('guideAccount').hidden=step!==1;el('guideAuto').hidden=step!==2
- el('guideSlot').textContent='账号 '+(guideSlot+1)+(guideReady?' · 已配置':' · 待配置')
- el('guideCarrier').textContent=config19.Carrier||'移动互联网服务'
- el('next').textContent=step===1?(guideReady?'使用此账号 →':'设置账号密码 ↗'):'保存并完成'
- el('back').hidden=step!==2;el('replace19').hidden=step!==1||!guideReady
- const enabled=!!(config19.YZU&&config19.Embedded&&config19.Auto)
- el('toggle19').setAttribute('aria-checked',enabled)
- el('next').disabled=step===2&&!enabled
+function endTour(){
+ cancelAnimationFrame(tourFrame)
+ tourTarget?.removeAttribute('data-tour')
+ tourTarget=null;tourIndex=-1;tour.close()
 }
-el('toggle19').onclick=()=>{
- const enabled=el('toggle19').getAttribute('aria-checked')!=='true'
- el('toggle19').setAttribute('aria-checked',enabled);el('next').disabled=!enabled
+function tourMove(delta){
+ const index=tourIndex+delta
+ if(index>=tourSteps.length)return endTour()
+ tourIndex=index
+ const [id,title,text]=tourSteps[index]
+ tourTarget?.removeAttribute('data-tour')
+ tourTarget=el(id)
+ const page=id==='go'?'diagnosis':'settings'
+ if(location.hash!=='#'+page)location.hash=page
+ tourTarget.setAttribute('data-tour','')
+ el('step').textContent='设置向导　'+(index+1)+' / '+tourSteps.length
+ el('heading19').textContent=title
+ el('speech').textContent=text
+ el('back').hidden=index===0
+ el('next').hidden=id==='save'
+ el('next').textContent=id==='go'?'完成':'下一步 →'
+ if(!tour.open)tour.show()
+ cancelAnimationFrame(tourFrame)
+ requestAnimationFrame(()=>{
+  if(!tour.open||tourIndex!==index)return
+  if(id==='go'&&wasOnline){endTour();return}
+  tourTarget.scrollIntoView({block:'center',behavior:'instant'})
+  followTour()
+ })
 }
-el('back').onclick=()=>guideStep(1)
-el('close19').onclick=()=>el('dialog').close()
-async function editGuide(){
- const btn=el('next')
- el('guideInfo').textContent='';btn.disabled=el('replace19').disabled=true
- try{
-  const r=await fetch('/account',{method:'POST',headers:{'X-Local':'1','X-Slot':String(guideSlot)}})
-  const msg=await r.text()
-  el('guideInfo').textContent=msg
-  if(r.ok&&r.headers.get('X-Saved')==='1'){
-   guideReady=true;guideStep(2);el('guideInfo').textContent='账号已保存。'
-  }
- }catch{el('guideInfo').textContent='凭据窗口不可用。'}
- finally{el('replace19').disabled=false;if(stage19===1)btn.disabled=false}
+function beginGuide(){
+ if(tour.open)return endTour()
+ if(!config19)return
+ tourMove(1)
 }
-el('replace19').onclick=editGuide
-el('next').onclick=async()=>{
- el('guideInfo').textContent=''
- if(guideSlot!==(config19.Slot||0)){el('guideInfo').textContent='账号已切换，请重新打开向导。';return}
- if(stage19===1){if(guideReady)guideStep(2);else await editGuide();return}
- el('next').disabled=true
- try{
-  const cfg={...config19,YZU:true,Embedded:true,Auto:true,Mode:'smart',Carrier:config19.Carrier||'移动互联网服务'}
-  const r=await fetch('/settings',{method:'POST',headers:{'X-Local':'1','X-Guide':'1'},body:JSON.stringify(cfg)})
-  if(!r.ok){el('guideInfo').textContent=await r.text();return}
-  loaded=false;el('dialog').close()
-  location.hash='diagnosis'
-  el('feedback').textContent='已开启自动认证'+(document.body.classList.contains('paused')?'，请先恢复监测。':'。')
-  await api('state')
- }catch{el('guideInfo').textContent='未能保存设置，请重试。'}
- finally{el('next').disabled=false}
+el('next').onclick=()=>tourMove(1)
+el('back').onclick=()=>tourMove(-1)
+el('close19').onclick=endTour
+addEventListener('keydown',e=>{if(e.key==='Escape'&&tour.open&&!editor.open)endTour()})
+addEventListener('hashchange',()=>{
+ if(tour.open&&location.hash.slice(1)!==(tourAt('go')?'diagnosis':'settings'))endTour()
+})
+addEventListener('resize',()=>{if(tour.open)tourTarget.scrollIntoView({block:'center',behavior:'instant'})})
+el('go').addEventListener('click',()=>{if(tourAt('go'))endTour()})
+for(const id of ['yzu','embedded','service','slot18']){
+ el(id).addEventListener('change',()=>{
+  if(tourAt(id)&&(el(id).checked||el(id).tagName==='SELECT'))tourMove(1)
+ })
 }
 
 // Net adapter samples drive the trace. The sweep and expanding rings are decorative.
@@ -3039,38 +3084,38 @@ let mode99='smart',last99=''
  el('download99').onclick=async()=>{
  try{
  const r=await fetch('/report',{method:'POST',headers:{'X-Local':'1'}});if(!r.ok)throw Error();const body=await r.text()
- download18('CampusLink-0.9.20-report.txt',body)
+ download18('CampusLink-0.9.21-report.txt',body)
  }catch{el('safe99').textContent='导出失败，请检查软件是否仍在运行。'}
  }
  let loaded=false;async function api(path,data){
  let n=++seq
  try{
- let r=await fetch('/'+path,{method:'POST',body:data?JSON.stringify(data):undefined,headers:{'X-Local':'1'}})
+ let r=await fetch('/'+path,{method:'POST',body:data!==undefined?JSON.stringify(data):undefined,headers:{'X-Local':'1',...(path==='settings'&&tourAt('save')?{'X-Guide':'1'}:{})}})
  if(!r.ok){const msg=(await r.text()).trim()
  if(path==='connect'){el('go').disabled=false;hint19(msg,msg.includes('配置账号')||msg.includes('内嵌认证'));return}
- el('feedback').textContent=msg;if(path==='settings')el('saved').textContent=msg;return}
+ el('feedback').textContent=msg;if(path==='settings'){el('saved').textContent=msg;if(tourAt('save'))el('speech').textContent=msg}return}
  let s=await r.json();if(n>=painted)render99(s)
  if(stopped)return
  if(path==='quit'){location.hash="home";stopped=true;title('已退出','可以关闭此页面');el('mode').textContent='已停止';document.body.className='paused';document.querySelectorAll('button').forEach(b=>b.disabled=true);return}
  if(path==='settings'||!loaded){
- el('vaultReply').textContent='账号 '+((s.Config.Slot||0)+1)+' · 凭据仅保存在当前 Windows 用户下。'
+ refreshAccounts()
  el('slot18').value=s.Config.Slot||0;el('notify18').checked=!s.Config.Quiet;el('restoreWiFi').checked=!!s.Config.RestoreWiFi;el('checkSeconds').value=s.Config.CheckSeconds||15;el('yzu').checked=s.Config.YZU;el('embedded').checked=!!s.Config.Embedded;pick99(s.Config.Mode||'smart');el('service').value=s.Config.Carrier||'移动互联网服务';modeY();el('url').value=s.Config.YZU?'':s.Config.Portal;el('auto').checked=s.Config.Auto;el('submit').checked=s.Config.Submit;loaded=true
  }
  if(path==='settings')el('saved').textContent='已保存到本机';if(path==='settings')el('feedback').textContent='设置已保存到本机。'
  if((path==='portal'||path==='redirect')&&s.Busy)el('feedback').textContent='正在复查网络。确认未联网后再打开浏览器。'
+ if(path==='settings'&&tourAt('save'))tourMove(1)
  if(n<painted)return
  if((el('share18').dataset.open||'')!==(s.ShareURL||''))showShare18(s.ShareURL)
- const changed=Number(el('slot18').value)!==(s.Config.Slot||0)
- for(const k of ['record','forget'])el(k).disabled=changed||s.Busy
+ updateAccountButtons(s.Busy)
  el('tray').textContent=s.Tray?'托盘运行中':'托盘未连接'
  el('float17').setAttribute('aria-pressed',!!s.Floating);el('float17').textContent=s.Floating?'隐藏悬浮窗':'悬浮窗'
- el('startup').checked=s.Startup
+ el('startup').checked=!!s.Startup
  el('addon').hidden=s.Config.YZU||!s.Config.Portal||el('url').value!==s.Config.Portal
  el('hint').textContent=s.Config.YZU?'扬州大学 · '+(s.Config.Embedded?s.Config.Carrier:'浏览器')+' · '+(s.Config.Auto?'自动打开':'手动打开')+(s.Config.Embedded?' · 内嵌认证':''):s.Config.Portal?new URL(s.Config.Portal).hostname+' · '+(s.Config.Auto?'匹配后自动打开':'手动打开')+(s.Config.Submit?' · 已请求扩展辅助':''):'连接学校 Wi-Fi 或网线后，在默认浏览器中触发登录页跳转。'
  painted=n
  if(s.Update)renderUpdate(s.Update)
  document.body.className=(s.Paused?'paused ':'')+(s.Busy?'busy':'')
- el('mode').textContent=s.Paused?'自动监测已暂停':'自动监测中　/　间隔 '+(s.Config.YZU&&s.Config.Auto?(s.Config.CheckSeconds||15)+' 秒':'5 分钟')
+ el('mode').textContent=s.Paused?'自动监测已暂停':s.AwaitClick?'等待手动连接':'自动监测中　/　间隔 '+(s.Config.YZU&&s.Config.Auto?(s.Config.CheckSeconds||15)+' 秒':'5 分钟')
  let [a,b]=parts(s.Status)
  const on=s.Status==='联网检测正常'
  connection19(s,on)
@@ -3100,15 +3145,18 @@ el('refresh').onclick=()=>api('check')
 for(let k of ['pause','quit'])el(k).onclick=()=>api(k)
 el('portal').onclick=()=>api('portal')
 el('find').onclick=()=>api('redirect')
-el('startup').onchange=()=>api('startup')
+el('startup').onchange=async function(){
+ this.disabled=true
+ try{await api('startup',this.checked);await api('state')}finally{this.disabled=false}
+}
 function modeY(){
  const on=el('yzu').checked
  for(const id of ['fixedY','generic','fixedInstructions'])el(id).hidden=on
  for(const id of ['introY','carrierY'])el(id).hidden=!on
 }
 function readY(){const y=el('yzu').checked;return {YZU:y,Quiet:!el('notify18').checked,Slot:Number(el('slot18').value),RestoreWiFi:y&&el('restoreWiFi').checked,CheckSeconds:Number(el('checkSeconds').value),Embedded:y&&el('embedded').checked,Mode:mode99,Carrier:el('service').value,Portal:y?'':el('url').value.trim(),Auto:el('auto').checked,Submit:!y&&el('submit').checked}}
-el('yzu').onchange=modeY
-el('slot18').onchange=()=>{el('vaultReply').textContent='请先保存设置，再管理所选账号。';el('record').disabled=el('forget').disabled=true}
+el('yzu').onchange=()=>{modeY();if(tour.open&&!el('yzu').checked&&!tourAt('yzu'))endTour()}
+el('slot18').onchange=()=>updateAccountButtons()
 el('save').onclick=()=>api('settings',readY())
 let checking19=false
 function updateSize(n){return n>0?(n/1048576).toFixed(1)+' MB':'—'}
@@ -3170,7 +3218,61 @@ el('apply19').onclick=async()=>{
  }catch(e){el('updateInfo19').textContent='更新未开始：'+(e.message||'请稍后重试');el('apply19').disabled=false}
 }
 el('openRelease19').onclick=async()=>{try{await fetch('/update/open',{method:'POST',headers:{'X-Local':'1'}})}catch{}}
-for(const [button,op] of [['record','account'],['forget','forget']])el(button).onclick=async()=>{try{const r=await fetch('/'+op,{method:'POST',headers:{'X-Local':'1','X-Slot':el('slot18').value}});el('vaultReply').textContent=await r.text()}catch{el('vaultReply').textContent='凭据窗口不可用'}}
+let names=null,editingSlot=0,accountBusy=false,writing=false
+function updateAccountButtons(busy=accountBusy){
+ accountBusy=busy
+ const slot=Number(el('slot18').value),name=names?.[slot]
+ el('record').disabled=busy||!names||writing
+ el('forget').disabled=busy||!name||writing
+ el('record').textContent=name?'修改账号 '+(slot+1):'添加账号 '+(slot+1)
+ el('forget').textContent='删除账号 '+(slot+1)
+}
+async function refreshAccounts(){
+ try{
+  const r=await fetch('/accounts',{method:'POST',headers:{'X-Local':'1'}})
+  if(!r.ok)throw Error()
+  names=await r.json()
+  names.forEach((name,i)=>el('slot18').options[i].textContent='账号 '+(i+1)+' · '+(name||'空位')+(i===config19.Slot?'（当前）':''))
+  el('vaultReply').textContent='本机已保存 '+names.filter(Boolean).length+' / 5 个账号'
+ }catch{names=null;el('vaultReply').textContent='无法读取本机账号，请重新打开设置。'}
+ updateAccountButtons()
+}
+const editor=el('editor'),secret=el('secret')
+function showPassword(show){
+ secret.type=show?'text':'password'
+ el('revealPass').textContent=show?'隐藏密码':'显示密码'
+ el('revealPass').setAttribute('aria-pressed',String(show))
+}
+el('revealPass').onclick=()=>showPassword(secret.type==='password')
+el('record').onclick=()=>{
+ editingSlot=Number(el('slot18').value)
+ const name=names[editingSlot]
+ el('editTitle').textContent=(name?'修改':'添加')+'账号 '+(editingSlot+1)+(name?' · '+name:'')
+ el('student').value=name;secret.value='';showPassword(false)
+ el('editError').textContent=''
+ editor.showModal()
+}
+el('cancelEdit').onclick=()=>editor.close()
+editor.oncancel=e=>{if(writing)e.preventDefault()}
+editor.onclose=()=>{secret.value='';el('student').value='';showPassword(false)}
+el('forget').onclick=()=>writeAccount('forget',Number(el('slot18').value))
+el('saveEdit').onclick=()=>writeAccount('account',editingSlot)
+async function writeAccount(op,slot){
+ if(writing)return
+ const save=op==='account',reply=el(save?'editError':'vaultReply')
+ writing=true;el('saveEdit').disabled=el('cancelEdit').disabled=true;updateAccountButtons()
+ try{
+  const r=await fetch('/'+op,{method:'POST',headers:{'X-Local':'1','X-Slot':String(slot)},body:save?JSON.stringify({User:el('student').value.trim(),Password:secret.value}):undefined})
+  const msg=await r.text()
+  if(save&&r.headers.get('X-Saved')!=='1'){reply.textContent=msg;return}
+  if(save)editor.close()
+  await refreshAccounts()
+  el('vaultReply').textContent='账号 '+(slot+1)+' · '+msg
+  if(save&&tourAt('record'))tourMove(1)
+ }catch{reply.textContent='无法访问本机凭据库，请重试。'}
+ finally{writing=false;el('saveEdit').disabled=el('cancelEdit').disabled=false;updateAccountButtons()}
+}
+
 async function metric(path){
  const r=await fetch('/'+path,{method:'POST',headers:{'X-Local':'1'}})
  if(!r.ok)throw Error('请求未完成')
@@ -3705,7 +3807,8 @@ function clear(){
 function update(){
  raf=0
  let best=null,rect=null,dist=155,on=false
- const selector=$('dialog').open?'dialog .bubble,dialog .fields':'article,aside,#rates,.boot,.summary8>div,.grid17>div'
+ if($('dialog').open||editor.open)return clear()
+ const selector='article,aside,#rates,.boot,.summary8>div,.grid17>div'
  for(const el of document.querySelectorAll(selector)){
   const r=el.getBoundingClientRect()
   if(!r.width)continue

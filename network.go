@@ -128,7 +128,7 @@ func monitor() {
 				state.Recovery = w.reason + "，重新检测网络"
 			}
 		}
-		if wireless.request(now, p, state.Config, state.Paused) {
+		if !state.AwaitClick && wireless.request(now, p, state.Config, state.Paused) {
 			_, ok := wifi(wireless.saved.Index, wireless.saved.profile)
 			state.Recovery = "无法恢复 Wi-Fi，请检查无线开关或手动连接"
 			if ok {

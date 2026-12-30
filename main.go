@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -26,9 +26,12 @@ const base = "http://" + addr
 
 const accountSaved = "凭据已保存，请选择服务并保存设置"
 
+type accountInput struct{ User, Password string }
+
 var editing bool
 var mu sync.Mutex
 var state = struct {
+	AwaitClick                                       bool
 	ShareURL                                         string
 	Floating                                         bool
 	Steps                                            []Event
@@ -184,6 +187,9 @@ func begin(action string) bool {
 	connect := action == "connect" || action == "portal" || action == "redirect"
 	if connect && state.Status == online {
 		return false
+	}
+	if action == "connect" {
+		state.AwaitClick = false
 	}
 	state.Busy = true
 	state.Connecting = connect
@@ -470,15 +476,28 @@ func serve(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.URL.Path == "/account" || r.URL.Path == "/forget" {
 		mu.Lock()
-		if editing || state.Busy || r.Header.Get("X-Slot") != string(rune('0'+state.Config.Slot)) {
+		slot, err := strconv.Atoi(r.Header.Get("X-Slot"))
+		if err != nil || slot < 0 || slot >= 5 {
 			mu.Unlock()
-			http.Error(w, "请等待检测结束，并先保存所选账号。", 409)
+			http.Error(w, "账号位置无效", 400)
+			return
+		}
+		if editing || state.Busy {
+			mu.Unlock()
+			http.Error(w, "请等待检测或账号操作结束。", 409)
 			return
 		}
 		editing = true
 		mu.Unlock()
 		defer func() { mu.Lock(); editing = false; mu.Unlock() }()
-		reply := vault(r.URL.Path)
+		var input accountInput
+		if r.URL.Path == "/account" {
+			if json.NewDecoder(http.MaxBytesReader(w, r.Body, 8192)).Decode(&input) != nil || strings.TrimSpace(input.User) == "" || input.Password == "" {
+				http.Error(w, "请填写学号和密码", 400)
+				return
+			}
+		}
+		reply := vault(r.URL.Path, slot, input)
 		if reply == accountSaved {
 			w.Header().Set("X-Saved", "1")
 		}
@@ -551,7 +570,7 @@ func serve(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	case "/settings":
-		if r.Header.Get("X-Guide") == "1" && (state.Config.Slot != input.Slot || !accountReady()) {
+		if r.Header.Get("X-Guide") == "1" && (!input.YZU || !input.Embedded || accountName(input.Slot) == "") {
 			http.Error(w, "请核对所选账号并重新保存凭据。", 409)
 			return
 		}
@@ -575,7 +594,7 @@ func serve(w http.ResponseWriter, r *http.Request) {
 			state.Notice = ""
 			state.Steps = nil
 		}
-		start := input.YZU && input.Embedded && input.Auto && (input != state.Config || r.Header.Get("X-Guide") == "1")
+		start := !state.AwaitClick && input.YZU && input.Embedded && input.Auto && (input != state.Config || r.Header.Get("X-Guide") == "1")
 		state.Config = input
 		if start {
 			if r.Header.Get("X-Guide") == "1" {
@@ -601,13 +620,23 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		}
 		go launch(url)
 	case "/startup":
-		if setStart(!state.Startup) != nil {
+		raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 32))
+		if err != nil || (string(raw) != "true" && string(raw) != "false") {
+			http.Error(w, "启动选项无效", 400)
+			return
+		}
+		enabled := string(raw) == "true"
+		if setStart(enabled) != nil {
 			http.Error(w, "Windows 未能修改登录启动项", 500)
 			return
 		}
-		state.Startup = !state.Startup
-	case "/configured":
-		json.NewEncoder(w).Encode(map[string]any{"Ready": accountReady(), "Slot": state.Config.Slot})
+		state.Startup = enabled
+	case "/accounts":
+		var names [5]string
+		for i := range names {
+			names[i] = accountName(i)
+		}
+		json.NewEncoder(w).Encode(names)
 		return
 	case "/connect":
 		if state.Status != online {
@@ -691,6 +720,7 @@ func main() {
 	usage.route = routeInfo()
 	go usage.collect()
 	go usage.probe()
+	state.AwaitClick = true
 	state.Startup = startEnabled()
 	go tray()
 	go monitor()
