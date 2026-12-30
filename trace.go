@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-const formStops = "KQtulrvdoaj"
+const formStops = "KQtulrdoaj"
 const serviceStops = "pZgcmskiwf"
 
 var messages = map[byte]string{
@@ -28,7 +28,6 @@ var messages = map[byte]string{
 	'u': "无法唯一识别学工号输入框，请核对登录方式",
 	'l': "未识别到唯一的登录按钮，请手动操作",
 	'r': "登录表单刷新或输入被清空，已停止自动操作",
-	'v': "检测到已有内容或手动输入，已停止自动操作",
 	'd': "登录按钮仍不可用，请查看页面提示",
 	'o': "登录站点或协议已变化，已停止自动填写",
 	'a': "已离开扬大登录页面，已停止自动填写",
@@ -100,7 +99,7 @@ func authFault(k byte) string {
 		return "认证被拒"
 	case 'K', 'k':
 		return "需要验证"
-	case 'C', 'G', 'R', 'v':
+	case 'C', 'G', 'R':
 		return "凭据待核对"
 	case 'z':
 		return "提交结果未知"
@@ -118,7 +117,7 @@ func authFault(k byte) string {
 }
 func authReport() string {
 	var b strings.Builder
-	fmt.Fprintln(&b, "CampusLink 0.9.19 · 认证诊断（仅本次运行）")
+	fmt.Fprintf(&b, "CampusLink %s · 认证诊断（仅本次运行）\n", version)
 	if state.Environment != "" {
 		fmt.Fprintln(&b, "网络环境", state.Environment)
 	}

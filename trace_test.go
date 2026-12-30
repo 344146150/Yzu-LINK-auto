@@ -23,7 +23,7 @@ func TestAuthTrace(t *testing.T) {
 	state.Logs = []string{"secret"}
 	state.Notice = "secret"
 	state.Waiting = true
-	for seq, expect := range map[string]byte{"WLSH": 'I', "WSLYVZH": 'Z', "WSLK": 'K', "WVb": 'D', "WVp": 'p', "WVg": 'g', "WVc": 'c', "WVm": 'm', "WVs": 's', "WVk": 'k', "WVi": 'i', "WVw": 'w', "WVf": 'f', "WSLQ": 'Q', "WSLHt": 't', "WSLHu": 'u', "WSLHl": 'l', "WSLHr": 'r', "WSLHv": 'v', "WSLHd": 'd', "WSLHo": 'o', "WSLHa": 'a', "WSLHj": 'j', "WLV": 'D', "WH": 'M', "WSGH": 'G', "WSCH": 'C', "WSLR": 'R', "F": 'F'} {
+	for seq, expect := range map[string]byte{"WLSH": 'I', "WSLYVZH": 'Z', "WSLK": 'K', "WVb": 'D', "WVp": 'p', "WVg": 'g', "WVc": 'c', "WVm": 'm', "WVs": 's', "WVk": 'k', "WVi": 'i', "WVw": 'w', "WVf": 'f', "WSLQ": 'Q', "WSLHt": 't', "WSLHu": 'u', "WSLHl": 'l', "WSLHr": 'r', "WSLHd": 'd', "WSLHo": 'o', "WSLHa": 'a', "WSLHj": 'j', "WLV": 'D', "WH": 'M', "WSGH": 'G', "WSCH": 'C', "WSLR": 'R', "F": 'F'} {
 		resetTrace("silent")
 		for _, k := range []byte(seq) {
 			receive(attempt, k)
