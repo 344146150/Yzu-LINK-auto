@@ -19,4 +19,7 @@ func secureDLLs()                      {}
 func hasAccount() bool                 { return false }
 func readCredential() (string, string) { return "", "" }
 func authWindow()                      {}
-func vault(action string) string       { return "仅 Windows 版支持凭据管理" }
+func accountName(slot int) string      { return "" }
+func vault(action string, slot int, input accountInput) string {
+	return "仅 Windows 版支持凭据管理"
+}

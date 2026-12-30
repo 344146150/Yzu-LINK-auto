@@ -161,7 +161,7 @@ func shouldOpen(s string, match bool, now time.Time) bool {
 	if s == online {
 		resetRetry()
 	}
-	if s != jump || !match || state.Paused || !state.Config.Auto || opened || state.Config.Embedded && now.Before(retryAt) || !state.Config.Embedded && now.Sub(lastOpen) < 15*time.Minute {
+	if state.AwaitClick || s != jump || !match || state.Paused || !state.Config.Auto || opened || state.Config.Embedded && now.Before(retryAt) || !state.Config.Embedded && now.Sub(lastOpen) < 15*time.Minute {
 		return false
 	}
 	opened = true

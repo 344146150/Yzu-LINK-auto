@@ -16,6 +16,11 @@ func TestConnectionGuard(t *testing.T) {
 		opened = false
 		lastOpen = time.Time{}
 	}()
+	state.AwaitClick = true
+	state.Config.Auto = true
+	if shouldOpen(jump, true, time.Now()) {
+		t.Fatal("auto login before first click")
+	}
 	var calls, checks atomic.Int32
 	gate := make(chan struct{})
 	delay = func(time.Duration) {}
@@ -28,7 +33,7 @@ func TestConnectionGuard(t *testing.T) {
 	}
 	openURL = func(string) error { calls.Add(1); return nil }
 	mu.Lock()
-	if !begin("connect") || begin("connect") || begin("portal") {
+	if !begin("connect") || state.AwaitClick || begin("connect") || begin("portal") {
 		mu.Unlock()
 		t.Fatal("duplicate accepted")
 	}
@@ -48,5 +53,9 @@ func TestConnectionGuard(t *testing.T) {
 	defer mu.Unlock()
 	if state.Status != online || calls.Load() != 1 || begin("connect") || begin("portal") || begin("redirect") {
 		t.Fatal("online guard")
+	}
+	lastOpen = time.Time{}
+	if !shouldOpen(jump, true, time.Now()) {
+		t.Fatal("reconnect blocked after click")
 	}
 }

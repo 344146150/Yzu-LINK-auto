@@ -28,82 +28,77 @@ type credential struct {
 
 var adv = syscall.NewLazyDLL("advapi32.dll")
 
-func credentialTarget() *uint16 { return ptr("CampusLink/YZU/sso.yzu.edu.cn" + slotSuffix()) }
+const persistLocalMachine = 2
 
-func vault(action string) string {
-	targetName := credentialTarget()
-	label := "账号 " + strconv.Itoa(state.Config.Slot+1)
+var credentialPrefix = "CampusLink/YZU/sso.yzu.edu.cn"
+
+func credentialTarget(slot int) *uint16 {
+	return ptr(credentialPrefix + suffixFor(slot))
+}
+
+func vault(action string, slot int, input accountInput) string {
+	targetName := credentialTarget(slot)
 	if action == "/forget" {
+		label := "账号 " + strconv.Itoa(slot+1) + " · " + accountName(slot)
 		if v, _, _ := user.NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(ptr("删除"+label+" 的扬大凭据？已登录的网页会话仍可能有效。"))), uintptr(unsafe.Pointer(ptr(title))), 0x10034); v != 6 {
 			return "已取消"
 		}
-		ok, _, _ := adv.NewProc("CredDeleteW").Call(uintptr(unsafe.Pointer(targetName)), 1, 0)
-		if ok == 0 {
+		if !deleteAccount(slot) {
 			return "没有找到凭据或删除失败"
 		}
-		credentialsUpdated()
+		credentialsUpdated(slot)
 		return "已删除本机凭据"
 	}
-	type info struct {
-		size         uint32
-		parent       uintptr
-		msg, caption *uint16
-		banner       uintptr
+	id, err := syscall.UTF16FromString(strings.TrimSpace(input.User))
+	if err != nil || len(id) < 2 || len(id) > 513 {
+		return "学号无效"
 	}
-	i := info{msg: ptr("填写本人学号与密码。凭据会单独保存到当前 Windows 用户，开启内嵌认证后用于扬大 HTTPS 门户接口或统一身份认证。"), caption: ptr("CampusLink · 扬州大学 · " + label), parent: panelHandle()}
-	i.size = uint32(unsafe.Sizeof(i))
-	var id [514]uint16
-	var pw [257]uint16
-	defer clear(pw[:])
-	v, _, _ := syscall.NewLazyDLL("credui.dll").NewProc("CredUIPromptForCredentialsW").Call(uintptr(unsafe.Pointer(&i)), uintptr(unsafe.Pointer(targetName)), 0, 0, uintptr(unsafe.Pointer(&id[0])), 513, uintptr(unsafe.Pointer(&pw[0])), 256, 0, 0x40082)
-	if v == 1223 {
-		return "已取消"
+	pw, err := syscall.UTF16FromString(input.Password)
+	defer clear(pw)
+	if err != nil || len(pw) < 2 || len(pw) > 257 {
+		return "密码长度应为 1 至 256 个字符"
 	}
-	if v != 0 {
-		return "Windows 凭据窗口打开失败"
-	}
-	n := 0
-	for n < len(pw) && pw[n] != 0 {
-		n++
-	}
-	if n == 0 || id[0] == 0 {
-		return "账号与密码不能为空"
-	}
-	c := credential{kind: 1, target: targetName, size: uint32(n * 2), blob: &pw[0], persist: 2, user: &id[0]}
+	n := len(pw) - 1
+	c := credential{kind: 1, target: targetName, size: uint32(n * 2), blob: &pw[0], persist: persistLocalMachine, user: &id[0]}
 	ok, _, _ := adv.NewProc("CredWriteW").Call(uintptr(unsafe.Pointer(&c)), 0)
 	runtime.KeepAlive(c)
 	if ok == 0 {
 		return "保存凭据失败"
 	}
-	credentialsUpdated()
+	credentialsUpdated(slot)
 	return accountSaved
 }
-func credentialsUpdated() {
+func deleteAccount(slot int) bool {
+	ok, _, _ := adv.NewProc("CredDeleteW").Call(uintptr(unsafe.Pointer(credentialTarget(slot))), 1, 0)
+	return ok != 0
+}
+func credentialsUpdated(slot int) {
 	mu.Lock()
 	defer mu.Unlock()
-	os.Remove(guard())
+	os.Remove(filepath.Join(filepath.Dir(configFile), "auth.pending"+suffixFor(slot)))
+	if slot != state.Config.Slot {
+		return
+	}
 	resetRetry()
 }
-func readCredential() (string, string) { return credentialData(false) }
-func hasAccount() bool                 { id, _ := credentialData(true); return id != "" }
-func credentialData(checkOnly bool) (string, string) {
-	targetName := credentialTarget()
+func readCredential() (string, string) { return credentialData(state.Config.Slot, false) }
+func hasAccount() bool                 { return accountName(state.Config.Slot) != "" }
+func accountName(slot int) string      { id, _ := credentialData(slot, true); return id }
+func credentialData(slot int, checkOnly bool) (string, string) {
+	targetName := credentialTarget(slot)
 	var c *credential
 	ok, _, _ := adv.NewProc("CredReadW").Call(uintptr(unsafe.Pointer(targetName)), 1, 0, uintptr(unsafe.Pointer(&c)))
 	if ok == 0 || c == nil {
 		return "", ""
 	}
 	defer adv.NewProc("CredFree").Call(uintptr(unsafe.Pointer(c)))
-	if c.size < 2 || c.size > 512 || c.blob == nil || c.user == nil {
+	if c.persist != persistLocalMachine || c.size%2 != 0 || c.size < 2 || c.size > 512 || c.blob == nil || c.user == nil {
 		return "", ""
 	}
 	b := unsafe.Slice(c.blob, c.size/2)
 	defer clear(b)
-	if checkOnly {
-		if c.size%2 != 0 || *c.user == 0 || b[0] == 0 {
-			return "", ""
-		}
-		return "present", ""
+	if b[0] == 0 {
+		return "", ""
 	}
 	id := ""
 	for j := 0; j < 513; j++ {
@@ -111,6 +106,9 @@ func credentialData(checkOnly bool) (string, string) {
 			id = syscall.UTF16ToString(unsafe.Slice(c.user, j))
 			break
 		}
+	}
+	if checkOnly {
+		return id, ""
 	}
 	return id, syscall.UTF16ToString(b)
 }

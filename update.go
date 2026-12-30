@@ -9,7 +9,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"strconv"
 	"strings"
 	"syscall"
@@ -19,25 +18,29 @@ import (
 )
 
 // The updater talks to the public GitHub Releases API of this project.
-const version = "0.9.20"
+const version = "0.9.21"
 
 const updateRepo = "344146150/Yzu-LINK-auto"
 
-var githubWeb = "https://github.com"
-var releasesPage = githubWeb + "/" + updateRepo + "/releases"
+const releasesPage = "https://github.com/" + updateRepo + "/releases"
 
 const updateAgent = "CampusLink/" + version
 
 var updateAPI = "https://api.github.com"
-var updateClient = &http.Client{Timeout: 20 * time.Second}
-var updateFiles = &http.Client{Timeout: 10 * time.Minute}
+var updateClient = &http.Client{Timeout: 20 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+var updateFiles = &http.Client{Timeout: 10 * time.Minute, CheckRedirect: assetRedirect}
 
-// releaseAssetLink matches an EXE download link on the public release page.
-var releaseAssetLink = regexp.MustCompile(`href="(/[^"]*?/releases/download/[^"]*?/([^"/]+\.exe))"`)
+func assetRedirect(r *http.Request, via []*http.Request) error {
+	if len(via) < 5 && r.URL.Scheme == "https" && (r.URL.Host == "release-assets.githubusercontent.com" || r.URL.Host == "objects.githubusercontent.com") {
+		return nil
+	}
+	return errors.New("非 GitHub 附件地址")
+}
 
 type updateAsset struct {
 	Name string `json:"name"`
-	URL  string `json:"browser_download_url"`
+	ID   int64  `json:"id"`
+	URL  string `json:"-"`
 	Size int64  `json:"size"`
 }
 
@@ -109,7 +112,7 @@ func fetchLatest() (updateInfo, error) {
 		info.Name += "（预发布）"
 	}
 	info.Notes = strings.TrimSpace(rel.Notes)
-	if rel.URL != "" {
+	if strings.HasPrefix(rel.URL, releasesPage+"/tag/") {
 		info.URL = rel.URL
 	}
 	if !rel.Published.IsZero() {
@@ -136,16 +139,8 @@ func latestRelease(rel *updateRelease) error {
 	switch code {
 	case 404:
 		// No stable release yet; accept the newest published pre-release.
-		if err := releaseList(rel); err == nil {
-			return nil
-		}
-		return releaseFromPage(rel)
+		return releaseList(rel)
 	default:
-		// Anonymous API calls share a 60/hour limit per address. The public
-		// release page still names the newest tag and its EXE asset.
-		if err := releaseFromPage(rel); err == nil {
-			return nil
-		}
 		if code == 403 || code == 429 {
 			return errors.New("GitHub 接口访问受限（可能触发限流），请稍后再试")
 		}
@@ -175,77 +170,6 @@ func releaseList(rel *updateRelease) error {
 	return errors.New("仓库暂无正式发布版本")
 }
 
-// releaseFromPage reads github.com/<repo>/releases/latest without the API, so a
-// rate-limited check can still find the tag and the attached EXE.
-func releaseFromPage(rel *updateRelease) error {
-	req, err := http.NewRequest("GET", githubWeb+"/"+updateRepo+"/releases/latest", nil)
-	if err != nil {
-		return err
-	}
-	req.Header.Set("User-Agent", updateAgent)
-	resp, err := updateClient.Do(req)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != 200 || resp.Request == nil || resp.Request.URL == nil {
-		return errors.New("无法读取 GitHub 发布页")
-	}
-	path := resp.Request.URL.Path
-	i := strings.Index(path, "/releases/tag/")
-	if i < 0 {
-		return errors.New("GitHub 上还没有发布版本")
-	}
-	tag := strings.Trim(path[i+len("/releases/tag/"):], "/")
-	if tag == "" {
-		return errors.New("GitHub 上还没有发布版本")
-	}
-	body, err := io.ReadAll(io.LimitReader(resp.Body, 2<<20))
-	if err != nil {
-		return errors.New("无法读取 GitHub 发布页")
-	}
-	rel.Tag = tag
-	rel.Name = tag
-	rel.URL = releasesPage + "/tag/" + tag
-	if parseReleaseAsset(body, rel) {
-		return nil
-	}
-	// Current GitHub release pages lazy-load the asset list through this
-	// fragment URL; the main page no longer contains the EXE link itself.
-	req2, err := http.NewRequest("GET", githubWeb+"/"+updateRepo+"/releases/expanded_assets/"+tag, nil)
-	if err != nil {
-		return nil
-	}
-	req2.Header.Set("User-Agent", updateAgent)
-	resp2, err := updateClient.Do(req2)
-	if err != nil {
-		return nil
-	}
-	defer resp2.Body.Close()
-	if resp2.StatusCode != 200 {
-		return nil
-	}
-	body, err = io.ReadAll(io.LimitReader(resp2.Body, 2<<20))
-	if err != nil {
-		return nil
-	}
-	parseReleaseAsset(body, rel)
-	return nil
-}
-
-func parseReleaseAsset(body []byte, rel *updateRelease) bool {
-	m := releaseAssetLink.FindSubmatch(body)
-	if m == nil {
-		return false
-	}
-	href, name := string(m[1]), string(m[2])
-	if strings.HasPrefix(href, "/") {
-		href = githubWeb + href
-	}
-	rel.Assets = []updateAsset{{Name: name, URL: strings.ReplaceAll(href, "&amp;", "&")}}
-	return true
-}
-
 func decodeRelease(r io.Reader, rel *updateRelease) error {
 	if err := json.NewDecoder(io.LimitReader(r, 1<<20)).Decode(rel); err != nil {
 		return errors.New("无法解析 GitHub 发布信息")
@@ -259,7 +183,8 @@ func decodeRelease(r io.Reader, rel *updateRelease) error {
 func pickUpdateAsset(assets []updateAsset) (updateAsset, bool) {
 	var exes []updateAsset
 	for _, a := range assets {
-		if strings.HasSuffix(strings.ToLower(a.Name), ".exe") && a.URL != "" {
+		if strings.HasSuffix(strings.ToLower(a.Name), ".exe") && a.ID > 0 {
+			a.URL = updateAPI + "/repos/" + updateRepo + "/releases/assets/" + strconv.FormatInt(a.ID, 10)
 			exes = append(exes, a)
 		}
 	}
