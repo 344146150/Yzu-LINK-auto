@@ -1,11 +1,11 @@
-# CampusLink 0.9.21 源码
+# CampusLink 0.9.22 源码
 
 Windows 10 / 11 x64 个人校园网助手。Go 后端、HTML 和 JavaScript 前端、Windows 托盘与 WebView2 窗口都在本项目中。
 
 ## 在 Windows 上构建
 
 1. 将整个 ZIP 解压到可写目录，安装 Go 1.25.5 x64 并确保命令行可以运行 `go version`。运行图形界面还需要 Microsoft Edge WebView2 Runtime。
-2. 双击 `build-windows.cmd`。脚本先执行 Go 测试，成功后生成 `dist\CampusLink-0.9.21.exe`。
+2. 双击 `build-windows.cmd`。脚本先执行 Go 测试，成功后生成 `dist\CampusLink-0.9.22.exe`。
 3. 从托盘退出旧版再启动新文件，避免重复占用本地端口 39172。移动程序后，在新版「学校与启动」中重新开启「开机自启」，让启动项指向新路径。
 
 请把生成的 EXE 放在普通可写目录（例如 `%LOCALAPPDATA%\Programs\CampusLink`）再运行。放在带“低完整性级别”标记的目录
@@ -38,13 +38,14 @@ Windows 10 / 11 x64 个人校园网助手。Go 后端、HTML 和 JavaScript 前�
 
 ```bash
 go test -mod=vendor -buildvcs=false .
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -mod=vendor -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o CampusLink-0.9.21.exe .
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -mod=vendor -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o CampusLink-0.9.22.exe .
 ```
 
 Linux 平台的桌面相关文件用于测试。Windows 凭据、窗口显示和学校实际认证流程仍需在对应环境验证。
 
-## 0.9.21 账号、启动与设置向导
+## 0.9.22 账号、自动认证、启动与设置向导
 
+- 自动认证不再因登录框已有内容或人工输入而停止。用户名和密码与已保存凭据一致时直接提交，不一致时先纠正并等待表单稳定，再提交并复查外网。
 - 「学校与启动」列出本机当前 Windows 用户的 5 个账号位置。按学号选中即可修改或删除，满额时删除一个即可复用空位。点击「保存设置」才会切换联网账号。
 - 编辑时只回填学号，密码需要重新输入，可切换显示。面板通过本机回环接口写入 Windows 凭据库，不把密码写入设置、日志或浏览器存储。若使用外部浏览器打开面板，请勿将密码另存到同步密码管理器。
 - 手动启动和登录 Windows 后自启都会先检测网络。未联网时点击「一键连接」，本次运行才允许按设置自动重连。关闭窗口保留托盘进程，从托盘退出后再次启动需要重新点击。
@@ -58,7 +59,7 @@ https://github.com/344146150/Yzu-LINK-auto ，程序读取 `releases/latest`，�
 检查与下载仅从 `api.github.com` 发起，使用附件 ID 请求二进制文件，可跟随 GitHub 官方附件重定向。限流时提示稍后重试，不抓取网页。用户仍可手动打开 GitHub 发布页。
 找到比当前 `version` 新的标签后，优先下载名称以 `CampusLink` 开头或任意 `.exe` 的附件，校验大小和 PE 头，
 再将其换入当前程序目录并自动重启。下载内容不是 PE、大小不符或替换失败时不会覆盖原程序。
-发布新版本时打 `v0.9.21` 形式的标签，并把构建出的 `dist\CampusLink-0.9.21.exe` 作为附件上传即可；没有 EXE 附件时只提示打开发布页。
+发布新版本时打 `v0.9.22` 形式的标签，并把构建出的 `dist\CampusLink-0.9.22.exe` 作为附件上传即可；没有 EXE 附件时只提示打开发布页。
 账号、设置、用量与事件文件都不在更新范围内。
 
 外观面板（标题栏右侧的圆形按钮）原先缺少定位，展开后会覆盖页头并挤开「设置向导」附近的按钮；

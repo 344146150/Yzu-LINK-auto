@@ -35,15 +35,22 @@
  const challenge=()=>all('input[autocomplete=one-time-code],input[placeholder*="验证码"],input[placeholder*="动态码"],input[name*="captcha" i],input[id*="captcha" i],iframe[src*="captcha" i],[class*="slider-verify" i]').length||/请拖动|请完成验证|请扫码确认|密码错误|认证失败|登录失败/.test(document.body.innerText)
  // WebView2 can signal navigation completion before the Angular form exists.
  const deadline=performance.now()+45000
- let reason='t',candidate,stableAt=0,filledAt=0,fills=0,edited=false
- const onInput=e=>{if(e.isTrusted&&e.target?.matches('input'))edited=true}
+ let reason='t',candidate,stableAt=0,lastInput=0
+ const onInput=e=>{if(e.target?.matches?.('input'))lastInput=performance.now()}
  document.addEventListener('input',onInput,true)
+ const setValue=(input,value)=>{
+  const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')?.set
+  if(!setter)return false
+  setter.call(input,value)
+  for(const type of ['input','change'])input.dispatchEvent(new Event(type,{bubbles:true}))
+  return input.value===value
+ }
  try{
   while(performance.now()<deadline){
-   await wait(250)
+   await wait(180)
+   const now=performance.now()
    const changed=route(location.href)
    if(changed)return changed
-   if(edited)return 'v'
    if(!document.body)continue
    if(challenge())return 'K'
    const pass=one(all('input[type=password]').filter(n=>!n.disabled))
@@ -58,45 +65,33 @@
    const button=btn.closest('button,a,input,[role=button]')||btn
    const actionIssue=()=>form&&route(form.action,true)
    if(actionIssue()==='j')return 'j'
-   const safe=()=>!route(location.href)&&!actionIssue()&&!challenge()&&!edited&&shown(pass)&&shown(user)&&shown(button)&&
+   const safe=()=>!route(location.href)&&!actionIssue()&&!challenge()&&shown(pass)&&shown(user)&&shown(button)&&
     user.form===form&&pass.form===form&&(!button.form||button.form===form)&&
     !button.matches('[formaction],[formmethod],[formtarget],a[href^="http"]')&&
     (!form||(!form.target||form.target==='_self')&&(form.method==='post'||button.type!=='submit'))
-   if(!safe()){
-    if(fills)return 'Q'
-    reason='Q';candidate=null;continue
-   }
+   if(!safe()){reason='Q';candidate=null;continue}
    if(!candidate||candidate.user!==user||candidate.pass!==pass||candidate.button!==button||candidate.form!==form){
     candidate={user,pass,button,form}
-    stableAt=performance.now()
+    stableAt=now
     reason='r'
     continue
    }
-   if(performance.now()-stableAt<500)continue
-   if(user.value&&user.value!==id||pass.value&&(!fills||pass.value!==pw))return 'v'
-   if(fills&&user.value===id&&pass.value===pw){
-    if(performance.now()-filledAt<500)continue
-    if(button.disabled||button.getAttribute('aria-disabled')==='true'){reason='d';continue}
-    if(!safe())return 'Q'
-    button.click()
-    return 'Y'
+   if(now-stableAt<500)continue
+   if(user.value!==id||pass.value!==pw){
+    if(now-lastInput<350){reason='r';continue}
+    if(!safe()||candidate.user!==user||candidate.pass!==pass||candidate.button!==button||candidate.form!==form){reason='Q';continue}
+    reason='r'
+    if(user.value!==id&&!setValue(user,id))continue
+    if(!safe()||user.value!==id){reason='Q';continue}
+    if(pass.value!==pw&&!setValue(pass,pw))continue
+    lastInput=performance.now()
+    continue
    }
-   // A re-render can clear programmatic input. One refill is allowed before the single click.
-   if(fills>=2)return 'r'
-   if(fills&&performance.now()-filledAt<750)continue
-   if(form&&form.method!=='post')form.addEventListener('submit',e=>e.preventDefault(),true)
-   fills++
-   for(const [el,val] of [[user,id],[pass,pw]]){
-    if(el.value===val)continue
-    if(!safe()||el.value||el.readOnly||el.disabled)break
-    el.focus()
-    if(!safe()||el.value||el.readOnly||el.disabled)break
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,val)
-    for(const type of ['input','change'])el.dispatchEvent(new Event(type,{bubbles:true}))
-    el.blur()
-   }
-   filledAt=performance.now()
-   reason='r'
+   if(now-lastInput<500)continue
+   if(button.disabled||button.getAttribute('aria-disabled')==='true'){reason='d';continue}
+   if(!safe()||user.value!==id||pass.value!==pw){reason='r';continue}
+   button.click()
+   return 'Y'
   }
   return reason
  }finally{document.removeEventListener('input',onInput,true)}

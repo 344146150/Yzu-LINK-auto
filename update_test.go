@@ -15,7 +15,7 @@ func TestVersionCompare(t *testing.T) {
 		latest, current string
 		want            bool
 	}{
-		{"v0.9.22", "0.9.19", true},
+		{"v0.9.23", "0.9.19", true},
 		{"0.10.0", "0.9.19", true},
 		{"v0.9.19", "0.9.19", false},
 		{"0.9.18", "0.9.19", false},
@@ -35,9 +35,9 @@ func TestPickUpdateAsset(t *testing.T) {
 	a, ok := pickUpdateAsset([]updateAsset{
 		{Name: "notes.txt", ID: 123},
 		{Name: "other.exe", ID: 123},
-		{Name: "CampusLink-0.9.22.exe", ID: 123},
+		{Name: "CampusLink-0.9.23.exe", ID: 123},
 	})
-	if !ok || a.Name != "CampusLink-0.9.22.exe" {
+	if !ok || a.Name != "CampusLink-0.9.23.exe" {
 		t.Fatalf("pickUpdateAsset = %+v, %v", a, ok)
 	}
 	if _, ok := pickUpdateAsset([]updateAsset{{Name: "notes.txt", ID: 123}}); ok {
@@ -66,13 +66,13 @@ func TestFetchLatest(t *testing.T) {
 			t.Error("missing User-Agent")
 		}
 		json.NewEncoder(w).Encode(map[string]any{
-			"tag_name":     "v0.9.22",
-			"name":         "CampusLink 0.9.22",
+			"tag_name":     "v0.9.23",
+			"name":         "CampusLink 0.9.23",
 			"body":         "修复显示问题",
-			"html_url":     releasesPage + "/tag/v0.9.22",
+			"html_url":     releasesPage + "/tag/v0.9.23",
 			"published_at": "2026-12-24T08:00:00Z",
 			"assets": []map[string]any{
-				{"name": "CampusLink-0.9.22.exe", "id": 123, "size": 12345},
+				{"name": "CampusLink-0.9.23.exe", "id": 123, "size": 12345},
 			},
 		})
 	})
@@ -80,7 +80,7 @@ func TestFetchLatest(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !info.Available || info.Latest != "v0.9.22" || info.Asset == "" || info.Download != updateAPI+"/repos/"+updateRepo+"/releases/assets/123" {
+	if !info.Available || info.Latest != "v0.9.23" || info.Asset == "" || info.Download != updateAPI+"/repos/"+updateRepo+"/releases/assets/123" {
 		t.Fatalf("unexpected info: %+v", info)
 	}
 	if info.Published != "2026-12-24" {
@@ -95,8 +95,8 @@ func TestFetchLatestFallsBackToPrerelease(t *testing.T) {
 			http.NotFound(w, r)
 		case "/repos/" + updateRepo + "/releases":
 			json.NewEncoder(w).Encode([]map[string]any{
-				{"tag_name": "v0.9.22", "draft": true},
-				{"tag_name": "v0.9.22-rc1", "prerelease": true},
+				{"tag_name": "v0.9.23", "draft": true},
+				{"tag_name": "v0.9.23-rc1", "prerelease": true},
 			})
 		default:
 			http.NotFound(w, r)
@@ -106,7 +106,7 @@ func TestFetchLatestFallsBackToPrerelease(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if info.Latest != "v0.9.22-rc1" || info.Name != "v0.9.22-rc1（预发布）" {
+	if info.Latest != "v0.9.23-rc1" || info.Name != "v0.9.23-rc1（预发布）" {
 		t.Fatalf("unexpected info: %+v", info)
 	}
 }
@@ -144,11 +144,11 @@ func TestDownloadUpdate(t *testing.T) {
 	defer srv.Close()
 	dir := t.TempDir()
 	var seen int64
-	path, err := downloadUpdate(updateAsset{Name: "CampusLink-0.9.22.exe", URL: srv.URL, Size: int64(len(body))}, dir, func(n int64) { seen = n })
+	path, err := downloadUpdate(updateAsset{Name: "CampusLink-0.9.23.exe", URL: srv.URL, Size: int64(len(body))}, dir, func(n int64) { seen = n })
 	if err != nil {
 		t.Fatal(err)
 	}
-	if filepath.Dir(path) != dir || filepath.Base(path) != "CampusLink-0.9.22.exe" {
+	if filepath.Dir(path) != dir || filepath.Base(path) != "CampusLink-0.9.23.exe" {
 		t.Fatalf("unexpected path %q", path)
 	}
 	if seen != int64(len(body)) {
@@ -164,7 +164,7 @@ func TestDownloadUpdateRejectsHTML(t *testing.T) {
 		w.Write([]byte("<html>rate limited</html>"))
 	}))
 	defer srv.Close()
-	_, err := downloadUpdate(updateAsset{Name: "CampusLink-0.9.22.exe", URL: srv.URL}, t.TempDir(), nil)
+	_, err := downloadUpdate(updateAsset{Name: "CampusLink-0.9.23.exe", URL: srv.URL}, t.TempDir(), nil)
 	if err == nil {
 		t.Fatal("accepted an HTML response as an update")
 	}
@@ -173,7 +173,7 @@ func TestDownloadUpdateRejectsHTML(t *testing.T) {
 func TestSwapExecutable(t *testing.T) {
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "CampusLink.exe")
-	src := filepath.Join(dir, "CampusLink-0.9.22.exe")
+	src := filepath.Join(dir, "CampusLink-0.9.23.exe")
 	if err := os.WriteFile(exe, []byte("OLD"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -220,7 +220,7 @@ func TestCleanupUpdate(t *testing.T) {
 	if err := os.MkdirAll(updateDir(), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	part := filepath.Join(updateDir(), "CampusLink-0.9.22.exe.part")
+	part := filepath.Join(updateDir(), "CampusLink-0.9.23.exe.part")
 	if err := os.WriteFile(part, []byte("x"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -233,7 +233,7 @@ func TestCleanupUpdate(t *testing.T) {
 func TestUpdateStatusEndpoint(t *testing.T) {
 	mu.Lock()
 	prev := state.Update
-	state.Update = updateInfo{Current: version, Latest: "v0.9.22", Available: true, Stage: "发现新版本"}
+	state.Update = updateInfo{Current: version, Latest: "v0.9.23", Available: true, Stage: "发现新版本"}
 	mu.Unlock()
 	defer func() {
 		mu.Lock()
@@ -249,7 +249,7 @@ func TestUpdateStatusEndpoint(t *testing.T) {
 	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
 		t.Fatal(err)
 	}
-	if !got.Available || got.Latest != "v0.9.22" {
+	if !got.Available || got.Latest != "v0.9.23" {
 		t.Fatalf("unexpected body: %s", w.Body.String())
 	}
 }
